@@ -927,7 +927,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
   animation:corePulse 2.6s ease-in-out infinite;
 }
 .hd-float{animation:floatSubtle 2.8s ease-in-out infinite}
-.hd-txt{fill:var(--text);font:700 10.5px var(--font);letter-spacing:.01em}
+.hd-txt{fill:var(--text);font:700 9.5px var(--font);letter-spacing:.01em}
 .hd-subtxt{fill:var(--muted);font:600 9px var(--font)}
 
 /* ============ TEMPORIZADOR Y CONTROLES DE SERIE ============ */
@@ -1753,10 +1753,10 @@ const CATEGORIES = [
     name: 'Pectorales',
     short: 'Pecho',
     tagline: 'Fuerza y volumen en tren superior',
-    desc: 'Entrenamientos de flexiones progresivas para desarrollar pecho, tríceps y hombros sin pesas.',
+    desc: 'Entrenamientos para pecho, tríceps y hombros: flexiones progresivas en casa y trabajo en chest press en el CAF.',
     icon: 'chest',
-    routinesCount: 1,
-    availableRoutines: ['chest'],
+    routinesCount: 2,
+    availableRoutines: ['chest', 'caf-chest'],
     isReady: true
   },
   {
@@ -1764,10 +1764,10 @@ const CATEGORIES = [
     name: 'Abdominales',
     short: 'Abdomen',
     tagline: 'Estabilidad del core y fuerza abdominal',
-    desc: 'Rutinas para tonificar el abdomen, proteger la zona lumbar y mejorar la resistencia del core.',
+    desc: 'Rutinas para tonificar el abdomen, proteger la zona lumbar y mejorar la resistencia del core, en casa y en el CAF.',
     icon: 'abs',
-    routinesCount: 1,
-    availableRoutines: ['abs'],
+    routinesCount: 2,
+    availableRoutines: ['abs', 'caf-abs'],
     isReady: true
   },
   {
@@ -3237,10 +3237,11 @@ function warmList(cur,el){
 }
 
 function breadcrumbBar(backTarget, backLabel){
+  const isHome = backTarget === 'home';
   return `<div class="nav-bar">
     <button class="btn-back" data-act="nav" data-v="${esc(backTarget)}" aria-label="${esc(backLabel)}">${ic('back')} <span>${esc(backLabel)}</span></button>
     <div class="spacer"></div>
-    <button class="btn-back" data-act="go-home" aria-label="Ir al menú principal">${ic('home')} <span>Menú principal</span></button>
+    ${isHome ? '' : `<button class="btn-back" data-act="go-home" aria-label="Ir al menú principal">${ic('home')} <span>Menú principal</span></button>`}
   </div>`;
 }
 
@@ -3248,6 +3249,7 @@ function breadcrumbBar(backTarget, backLabel){
 function viewMainMenu(){
   const totalCompleted = history.length;
   const totalMin = Math.round(history.reduce((a,h)=>a+h.durationSec,0)/60);
+  const totalRoutines = Object.keys(ALL_ROUTINES).length;
   const activeSess = session && session.phase!=='summary';
 
   return `<div class="routine-hub stack">
@@ -3261,7 +3263,7 @@ function viewMainMenu(){
           <p class="muted">Elige tu categoría de entrenamiento para comenzar una rutina guiada con temporizadores, series y descansos interactivos.</p>
           <p class="small muted">Las rutinas fortalecen pecho y abdomen; la definición visible depende del conjunto de hábitos y no se puede elegir de qué zona reducir grasa.</p>
           <div class="meta-pills">
-            <span class="pill">📚 <b>4 rutinas listas</b></span>
+            <span class="pill">📚 <b>${totalRoutines} ${totalRoutines===1?'rutina lista':'rutinas listas'}</b></span>
             <span class="pill">⏱ Historial: <b>${totalCompleted} sesiones</b> (${totalMin} min)</span>
           </div>
         </div>
@@ -3361,7 +3363,7 @@ function viewCategory(catId){
       </div>
       <p class="muted">${esc(cat.desc)}</p>
       <div class="meta-pills">
-        <span class="pill">📋 <b>${routinesList.length} rutina disponible</b></span>
+        <span class="pill">📋 <b>${routinesList.length} ${routinesList.length===1?'rutina disponible':'rutinas disponibles'}</b></span>
         <span class="pill">⚡ Nivel: <b>Intermedio</b></span>
       </div>
     </section>
@@ -3370,11 +3372,12 @@ function viewCategory(catId){
       <h2>Rutinas disponibles en ${esc(cat.name)}</h2>
       <div class="stack">
         ${routinesList.map(r=>{
-          const isAbs = r.id==='abs';
+          const isAbs = r.id.endsWith('abs');
+          const isCaf = r.id.startsWith('caf-');
           return `<div class="card" style="background:var(--card2);border-color:var(--line-bright)">
             <div class="row between">
               <div class="grow">
-                <span class="badge-tag ${isAbs?'abs':'chest'}">${esc(cat.name)}</span>
+                <span class="badge-tag ${isAbs?'abs':'chest'}">${esc(cat.short)} · ${isCaf?'CAF':'Casa'}</span>
                 <h3 style="margin-top:0.25rem">${esc(r.name)}</h3>
               </div>
               <span class="badge sm">${r.exercisesCount}</span>
@@ -3780,9 +3783,8 @@ function viewSummary(){
   const dur=Math.round(s.activeMs/1000), prev=prevRecord(s);
   const pct = t.setsPlanned ? Math.round(t.setsDone / t.setsPlanned * 100) : 100;
   const isAbs = s.routineId.endsWith('abs');
-  const isCaf = s.routineId.startsWith('caf-');
-  const catTarget = isCaf ? 'home' : (isAbs ? 'cat-abs' : 'cat-chest');
-  const catName = isCaf ? 'las rutinas' : (isAbs ? 'Abdominales' : 'Pectorales');
+  const catTarget = isAbs ? 'cat-abs' : 'cat-chest';
+  const catName = isAbs ? 'Abdominales' : 'Pectorales';
 
   const rows=s.logs.map((l,i)=>{
     const item=rot[i], v=exView(s.routineId, i), ok=l.every(x=>x.status==='done');
@@ -4081,6 +4083,22 @@ function updateBrand(){
   }
 }
 
+/* Evita que los rótulos largos de los diagramas se recorten en pantallas
+   estrechas: el viewBox mide 160 unidades y el texto centrado se sale. */
+function fitDiagramCaptions(){
+  const MAXW = 150;
+  $$('.svg-diagram text').forEach(t=>{
+    t.removeAttribute('textLength');
+    t.removeAttribute('lengthAdjust');
+    let w = 0;
+    try{ w = t.getComputedTextLength(); }catch(e){ return; }
+    if(w > MAXW){
+      t.setAttribute('textLength', MAXW);
+      t.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    }
+  });
+}
+
 function render(){
   const app=$('#app'); if(!app) return;
   const active=document.activeElement, fk=(active&&app.contains(active))?keyOf(active):'';
@@ -4127,9 +4145,10 @@ function render(){
   $$('.tab').forEach(t=>{
     const v=t.dataset.v;
     let isCur = false;
+    const detailIsAbs = String(ui.activeRoutineId||'').endsWith('abs');
     if(v==='home' && ui.view==='home') isCur = true;
-    else if(v==='cat-chest' && (ui.view==='cat-chest' || (ui.view==='routine-detail' && ui.activeRoutineId==='chest'))) isCur = true;
-    else if(v==='cat-abs' && (ui.view==='cat-abs' || (ui.view==='routine-detail' && ui.activeRoutineId==='abs'))) isCur = true;
+    else if(v==='cat-chest' && (ui.view==='cat-chest' || (ui.view==='routine-detail' && !detailIsAbs))) isCur = true;
+    else if(v==='cat-abs' && (ui.view==='cat-abs' || (ui.view==='routine-detail' && detailIsAbs))) isCur = true;
     else if(v==='progress' && ui.view==='progress') isCur = true;
     else if(v==='settings' && ui.view==='settings') isCur = true;
 
@@ -4138,6 +4157,7 @@ function render(){
   });
 
   const cs=$('#chartScroll'); if(cs) cs.scrollLeft=cs.scrollWidth;
+  fitDiagramCaptions();
   updateBrand();
   updateElapsed();
   updateWake();
