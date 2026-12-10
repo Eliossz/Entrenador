@@ -93,6 +93,14 @@ app en `http://localhost:8777` a tamaño móvil.
   de `.hd-txt`.
 - Toda animación debe quedar desactivada bajo `prefers-reduced-motion`, que ya se aplica
   de forma global con `animation:none!important`: no uses animaciones por JavaScript.
+- **Carga (kg)**: `usesLoad(e)` decide qué ejercicios la piden (repeticiones + `machine`
+  o `equipment`). Cada serie guarda `load`, y `totalsOf()` calcula volumen y 1RM. Si
+  añades un ejercicio con máquina, basta el campo `machine` para que pida kilos.
+- **El cronómetro de sesión solo corre entrenando**: `touch()` suma tiempo únicamente con
+  la app visible y en las pantallas de la sesión (`TRAINING_VIEWS`). No lo amplíes a
+  otras vistas o el «tiempo total» del resumen volverá a inflarse.
+- Los temporizadores guardan un `endAt` absoluto. Al restaurar la sesión se devuelven
+  **en pausa**: si no, al reabrir la app el `endAt` ya vencido daba la serie por hecha.
 - Los datos del usuario viven en `localStorage` bajo las claves `KEY_*`. Si cambias la
   forma de un registro guardado, actualiza también las funciones `sanitize*`, que son las
   que protegen de datos viejos o corruptos.
@@ -108,6 +116,7 @@ Ten presente que un commit en `main` sale en directo.
 ## Qué falta
 
 `INVESTIGACION-funcionalidades.md` tiene la comparativa con las apps del mercado y la
-hoja de ruta priorizada. El hueco más grande sigue abierto: **no se registra la carga
-(peso)**, así que las seis rutinas del CAF, que usan máquinas, no pueden mostrar
-progresión. Es el siguiente trabajo pendiente (fase 1 del informe).
+hoja de ruta priorizada. La fase 1 (registro de carga en kg, volumen y 1RM estimado) ya
+está hecha. Lo siguiente es la **fase 2**: precargar las repeticiones de la última
+sesión, sugerir progresión por doble progresión con techo de RPE, y detectar récords.
+Todo eso se apoya en datos que la app ya guarda.

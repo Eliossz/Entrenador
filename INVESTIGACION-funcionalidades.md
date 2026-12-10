@@ -91,17 +91,19 @@ aquí.
 
 ## 3. Huecos reales, por prioridad
 
-### P1 — No se registra la carga (peso). *Es el hueco más grave.*
-Las rutinas del CAF usan chest press y extensión de tríceps en máquina, pero la app solo
-guarda repeticiones. Sin carga no hay forma de ver progreso en esas rutinas: hacer 10
-repeticiones con 20 kg y con 40 kg se registra igual.
+### P1 — No se registra la carga (peso). *Era el hueco más grave.* ✅ Resuelto
+Las rutinas del CAF usan máquinas, pero la app solo guardaba repeticiones. Sin carga no
+había forma de ver progreso en esas rutinas: hacer 10 repeticiones con 20 kg y con 40 kg
+se registraba igual.
 
-Lo que hace falta:
-- Un campo de carga por serie, activo solo en los ejercicios con `machine`.
+Implementado:
+- Campo de carga por serie, activo solo en ejercicios de repeticiones con `machine` o
+  `equipment` (`usesLoad()`). La carga se arrastra entre series y se propone la de la
+  última sesión de la misma rutina.
 - Volumen por sesión (Σ repeticiones × kg) y 1RM estimado (fórmula de Epley:
-  `1RM ≈ peso × (1 + reps/30)`).
-- Las dos métricas nuevas en el selector de la gráfica y en la comparación con la
-  sesión anterior.
+  `1RM ≈ peso × (1 + reps/30)`), en `totalsOf()`.
+- Las dos métricas en el selector de la gráfica y en la comparación con la sesión
+  anterior, y los kilos por serie en el resumen y el historial.
 
 Sin esto, las dos rutinas del CAF son la mitad de útiles que las de casa.
 
@@ -167,8 +169,8 @@ encaja mal con el enfoque actual de la app, centrado en la sesión.
 
 ## 4. Plan sugerido por fases
 
-**Fase 1 — Que las rutinas del CAF sirvan (P1).** Carga por serie, volumen y 1RM
-estimado. Es un cambio contenido y desbloquea la mitad de la app.
+**Fase 1 — Que las rutinas del CAF sirvan (P1).** ✅ Hecha: carga por serie, volumen y
+1RM estimado. La siguiente es la fase 2.
 
 **Fase 2 — Que la app opine (P2 + P3).** Precargar lo de la última sesión, sugerir
 progresión por doble progresión con techo de RPE, y detectar récords. Aquí es donde la
