@@ -65,8 +65,11 @@ def test_html_content(filepath):
     assert "Volver al menú" in html or "Volver a" in html, "Must have return option"
     assert "Repetir entrenamiento" in html, "Must have repeat workout option"
 
-    # Navigation tabs
-    assert 'data-v="cat-abs"' in html or 'data-v="abs"' in html, "Must have Abdomen tab in navigation"
+    # Navigation: Abdomen is reached from the body-zone grid and the routine
+    # catalog, not from its own bottom tab (there are six categories now).
+    assert "id: 'abs'" in html, "Abdomen must be defined as a category"
+    assert 'data-act="go-category"' in html, "Categories must be reachable"
+    assert 'data-v="routines"' in html, "Must have the routine catalog tab"
 
     print(f"[OK] All content assertions passed for {filepath}")
 

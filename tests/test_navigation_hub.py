@@ -33,18 +33,26 @@ def test_categories_and_main_menu():
     with open(HTML_FILE, "r", encoding="utf-8") as f:
         html = f.read()
 
-    assert "Pectorales" in html, "Must include 'Pectorales' category"
-    assert "Abdominales" in html, "Must include 'Abdominales' category"
-    assert "Otras rutinas" in html, "Must include 'Otras rutinas' category"
+    # Every body zone now has its own category with real routines; the old
+    # 'Otras rutinas' placeholder was replaced when they were implemented.
+    for cat_id in ["chest", "abs", "back", "shoulders", "arms", "legs"]:
+        assert f"id: '{cat_id}'" in html, f"Category '{cat_id}' must be defined in CATEGORIES"
+        # Each category must own a home routine and a CAF one.
+        assert f"'{cat_id}', 'caf-{cat_id}'" in html, f"Category '{cat_id}' must offer a home and a CAF routine"
 
-    assert "pecho" in html.lower(), "Must mention chest routines"
-    assert "abdomen" in html.lower() or "core" in html.lower(), "Must mention abdomen/core routines"
-    assert "espalda" in html.lower() or "piernas" in html.lower() or "brazos" in html.lower(), "Must mention future expansion groups"
+    # The grid renders one tile per category, so every one is reachable.
+    assert 'data-cat="${c.id}"' in html, "The body-zone grid must link every category"
+
+    assert "Otras rutinas" not in html, "The 'Otras rutinas' placeholder must be gone now that every zone is covered"
+
+    for word in ["pecho", "abdomen", "espalda", "piernas", "brazos", "hombros"]:
+        assert word in html.lower(), f"Must mention '{word}' routines"
 
     assert 'data-act="go-home"' in html or 'data-v="home"' in html, "Must have action to return to home/main menu"
-    assert 'data-act="open-cat"' in html or 'data-v="cat-' in html, "Must have category view navigation"
+    assert 'data-act="go-category"' in html, "Must have category view navigation"
+    assert 'data-v="routines"' in html, "Must have the full routine catalog"
 
-    print("[OK] Categories and main menu verified")
+    print("[OK] Six body-zone categories and main menu verified")
 
 def test_routines_preservation():
     with open(HTML_FILE, "r", encoding="utf-8") as f:

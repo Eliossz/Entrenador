@@ -268,6 +268,38 @@ main{
   .brand small{display:none}
 }
 
+/* ============ REJILLA DE ZONAS DEL CUERPO ============ */
+.cat-grid{
+  display:grid;
+  grid-template-columns:repeat(2, minmax(0,1fr));
+  gap:0.6rem;
+  margin-top:0.4rem;
+}
+@media (min-width:34em){ .cat-grid{grid-template-columns:repeat(3, minmax(0,1fr))} }
+.cat-tile{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0.3rem;
+  padding:0.85rem 0.45rem;
+  min-height:7.6rem;
+  background:var(--card2);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  font:inherit;
+  text-align:center;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.cat-tile:hover{border-color:var(--accent);background:var(--card-hover)}
+.cat-tile:active{transform:scale(.97)}
+.cat-tile-art{display:block;width:3.1rem;height:3.1rem}
+.cat-tile-art svg{width:100%;height:100%;display:block}
+.cat-tile b{font-size:0.92rem;line-height:1.15}
+.cat-tile small{font-size:0.75rem}
+
 /* ============ BARRA DE NAVEGACIÓN Y BREADCRUMB ============ */
 .nav-bar{
   display:flex;
@@ -917,7 +949,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 .hd-hand{fill:var(--accent)}
 .hd-block{fill:#3b5169;stroke:#526e8c;stroke-width:1.2}
 .hd-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:4 4;animation:flowDash 1.8s linear infinite}
-.hd-arrow{stroke:var(--ok);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hd-arrow{stroke:var(--ok);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:arrowPulse 2.8s ease-in-out infinite}
 .hd-core{
   fill:rgba(255,107,53,.38);
   stroke:var(--accent);
@@ -927,6 +959,33 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
   animation:corePulse 2.6s ease-in-out infinite;
 }
 .hd-float{animation:floatSubtle 2.8s ease-in-out infinite}
+
+/* Gesto del ejercicio: el grupo marcado recorre el movimiento y vuelve, para
+   que el diagrama muestre la accion y no solo la postura final. Cada figura
+   ajusta el recorrido con --mx/--my (desplazamiento) o --rot (giro).
+   El bloque de prefers-reduced-motion de mas abajo las desactiva todas. */
+@keyframes repMove{
+  0%,100%{transform:translate(0,0)}
+  50%{transform:translate(var(--mx,0px),var(--my,0px))}
+}
+@keyframes repSwing{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(var(--rot,10deg))}
+}
+@keyframes arrowPulse{
+  0%,100%{opacity:.5}
+  50%{opacity:1}
+}
+.hd-rep{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:repMove var(--dur,2.8s) ease-in-out infinite;
+}
+.hd-swing{
+  transform-box:fill-box;
+  transform-origin:var(--ox,center) var(--oy,center);
+  animation:repSwing var(--dur,2.8s) ease-in-out infinite;
+}
 .hd-txt{fill:var(--text);font:700 9.5px var(--font);letter-spacing:.01em}
 .hd-subtxt{fill:var(--muted);font:600 9px var(--font)}
 
@@ -1500,8 +1559,7 @@ dl.keys{display:grid;grid-template-columns:auto 1fr;gap:0.45rem 0.9rem;align-ite
     <div class="chip-time" id="elapsedChip" title="Entrenamiento en curso (clic para volver)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="elapsedTxt">00:00</span></div>
     <nav class="tabs" aria-label="Navegación principal">
       <button class="tab" data-act="nav" data-v="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
-      <button class="tab" data-act="nav" data-v="cat-chest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg><span>Pectorales</span></button>
-      <button class="tab" data-act="nav" data-v="cat-abs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4c2.5 0 3.5 2 4 2s1.5-2 4-2v16c-2.5 0-3.5-2-4-2s-1.5 2-4 2V4z"/><path d="M8 9h8M8 14h8M12 4v16"/></svg><span>Abdomen</span></button>
+      <button class="tab" data-act="nav" data-v="routines"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg><span>Rutinas</span></button>
       <button class="tab" data-act="nav" data-v="progress"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Progreso</span></button>
       <button class="tab" data-act="nav" data-v="settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button>
     </nav>
@@ -1746,6 +1804,149 @@ const CAF_ABS_ROUTINE = [
     breath:'Respira de forma fluida y mantén el abdomen firme.',prep:'De pie en un espacio despejado; usa una kettlebell ligera solo si puedes sostenerla sin dolor.',diagram:'caf_kb_march'}
 ];
 
+/* Espalda en casa (sin equipo) */
+const BACK_ROUTINE = [
+  {id:'back_cat_cow',short:'Gato-vaca',name:'Gato-vaca',type:'time',category:'warmup',duration:45,sets:1,rest:20,restHint:'20 s',
+    tip:'En cuatro apoyos, alterna redondear la espalda y arquearla con suavidad. Mueve vértebra a vértebra sin buscar el rango máximo.',
+    breath:'Exhala al redondear, inhala al arquear.',prep:'Usa una colchoneta o una superficie acolchada para las rodillas.',diagram:'fig_cat_cow'},
+  {id:'back_superman',short:'Superman',name:'Superman',type:'reps',sets:3,repMin:10,repMax:12,defaultReps:10,rest:45,restHint:'45 s',
+    tip:'Boca abajo, eleva a la vez brazos y piernas unos centímetros. Es un movimiento corto: si levantas mucho, la zona lumbar se queja. Mantén el cuello largo mirando al suelo.',
+    breath:'Exhala al elevar, inhala al bajar.',prep:'Colchoneta. Si la zona lumbar molesta, eleva solo los brazos o solo las piernas.',diagram:'fig_superman'},
+  {id:'back_bird_dog',short:'Bird dog',name:'Bird dog (brazo y pierna contrarios)',type:'reps',sets:3,repMin:8,repMax:12,defaultReps:10,rest:45,restHint:'45 s',
+    tip:'En cuatro apoyos, extiende el brazo derecho y la pierna izquierda a la vez, mantén un segundo y cambia. La cadera no debe girar: imagina un vaso de agua apoyado en la zona lumbar.',
+    breath:'Exhala al extender, inhala al recoger.',prep:'Colchoneta. Cuenta una repetición cada vez que completas los dos lados.',diagram:'fig_bird_dog'},
+  {id:'back_ytw',short:'Y-T-W',name:'Y-T-W en el suelo',type:'reps',sets:3,repMin:8,repMax:10,defaultReps:8,rest:50,restHint:'50 s',
+    tip:'Boca abajo, dibuja con los brazos una Y, luego una T y luego una W, elevándolos poco del suelo. Pulgares hacia arriba y hombros lejos de las orejas. Trabaja la espalda alta, que es la que sostiene la postura.',
+    breath:'Exhala en cada elevación.',prep:'Colchoneta. Una repetición son las tres letras. Si el hombro molesta, reduce la altura.',diagram:'fig_ytw'},
+  {id:'back_scap_squeeze',short:'Retracción escapular',name:'Retracción escapular de pie',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:40,restHint:'40 s',
+    tip:'De pie con los brazos relajados, junta los omóplatos como si sujetaras un lápiz entre ellos y suelta despacio. Sin encoger los hombros hacia las orejas ni arquear la espalda.',
+    breath:'Exhala al juntar, inhala al soltar.',prep:'De pie en un espacio despejado. Ejercicio seguro para el hombro operado.',diagram:'fig_scap'},
+  {id:'back_child_pose',short:'Postura del niño',name:'Postura del niño',type:'time',category:'cooldown',duration:45,sets:1,rest:15,restHint:'15 s',
+    tip:'Sentado sobre los talones, lleva el tronco hacia adelante y estira los brazos. Deja que la espalda se alargue y respira hacia la zona que notes tensa.',
+    breath:'Respiración lenta y profunda hacia la espalda.',prep:'Colchoneta. Si las rodillas molestan, separa un poco los muslos.',diagram:'fig_child'}
+];
+
+/* Piernas en casa (sin equipo) */
+const LEGS_ROUTINE = [
+  {id:'legs_squat',short:'Sentadilla',name:'Sentadilla con peso corporal',type:'reps',sets:4,repMin:12,repMax:15,defaultReps:12,rest:75,restHint:'75 s',
+    tip:'Pies al ancho de los hombros y puntas ligeramente hacia afuera. Baja llevando la cadera atrás, como si fueras a sentarte, con el pecho alto. Las rodillas siguen la dirección de los pies.',
+    breath:'Inhala al bajar, exhala al subir.',prep:'Espacio libre. Baja solo hasta donde controles la postura; no hace falta llegar al suelo.',diagram:'fig_squat'},
+  {id:'legs_lunge',short:'Zancadas',name:'Zancadas alternas',type:'reps',sets:3,repMin:10,repMax:12,defaultReps:10,rest:75,restHint:'75 s',
+    tip:'Da un paso adelante y baja la rodilla de atrás hacia el suelo, con el tronco vertical. La rodilla de delante no se va hacia dentro. Alterna las piernas.',
+    breath:'Inhala al bajar, exhala al subir.',prep:'Necesitas unos dos metros libres. Una repetición es una zancada por pierna. Apóyate en una pared si pierdes el equilibrio.',diagram:'fig_lunge'},
+  {id:'legs_glute_bridge',short:'Puente de glúteos',name:'Puente de glúteos',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:60,restHint:'60 s',
+    tip:'Boca arriba con las rodillas flexionadas, eleva la cadera apretando los glúteos hasta formar una línea de rodillas a hombros. No arquees la zona lumbar: la fuerza sale del glúteo, no de la espalda.',
+    breath:'Exhala al subir, inhala al bajar.',prep:'Colchoneta. Mantén las costillas hacia abajo durante todo el recorrido.',diagram:'fig_bridge'},
+  {id:'legs_wall_sit',short:'Sentadilla en pared',name:'Sentadilla isométrica en pared',type:'time',duration:40,sets:3,rest:60,restHint:'60 s',
+    tip:'Espalda apoyada en la pared y muslos paralelos al suelo, como sentado en una silla invisible. Rodillas sobre los tobillos, no por delante de las puntas.',
+    breath:'Respira con normalidad, sin contener el aire.',prep:'Pared libre. Si es muy exigente, sube un poco la posición para reducir el ángulo.',diagram:'fig_wall_sit'},
+  {id:'legs_calf_raise',short:'Elevación de talones',name:'Elevación de talones',type:'reps',sets:3,repMin:15,repMax:20,defaultReps:15,rest:45,restHint:'45 s',
+    tip:'De pie, sube sobre las puntas de los pies lo más alto que puedas y baja despacio. La bajada lenta es la parte que más trabaja.',
+    breath:'Exhala al subir, inhala al bajar.',prep:'Apóyate con una mano en una pared para no pelear con el equilibrio.',diagram:'fig_calf'},
+  {id:'legs_ham_stretch',short:'Estiramiento isquios',name:'Estiramiento de isquiotibiales',type:'time',category:'cooldown',duration:40,sets:1,rest:15,restHint:'15 s',
+    tip:'Sentado con una pierna extendida, inclínate desde la cadera con la espalda larga hacia el pie. Estiramiento cómodo, sin rebotes y sin redondear la espalda.',
+    breath:'Respira hondo y suelta tensión en cada exhalación.',prep:'Colchoneta. Reparte el tiempo entre las dos piernas.',diagram:'fig_stretch_ham'}
+];
+
+/* Brazos en casa (sin equipo) */
+const ARMS_ROUTINE = [
+  {id:'arms_close_pushup',short:'Flexiones cerradas',name:'Flexiones con manos cerradas',type:'reps',sets:3,repMin:8,repMax:12,defaultReps:8,rest:90,restHint:'90 s',
+    tip:'Manos un poco más juntas que los hombros y codos cerca del cuerpo, a unos 45 grados. Cuerpo en línea recta. Trabaja tríceps y pecho a la vez.',
+    breath:'Inhala al bajar, exhala al empujar.',prep:'Si es muy exigente, apoya las rodillas o hazlas contra una pared. Detente si el hombro molesta.',diagram:'normal'},
+  {id:'arms_diamond',short:'Flexiones diamante',name:'Flexiones diamante',type:'reps',sets:3,repMin:6,repMax:12,defaultReps:8,rest:90,restHint:'90 s',
+    tip:'Manos juntas formando un rombo bajo el pecho, codos pegados al cuerpo. Es la variante que más carga el tríceps.',
+    breath:'Inhala al bajar, exhala al empujar.',prep:'Si la muñeca molesta, separa un poco las manos o apoya los puños.',diagram:'diamante'},
+  {id:'arms_chair_dips',short:'Fondos en silla',name:'Fondos de tríceps en silla',type:'reps',sets:3,repMin:8,repMax:12,defaultReps:10,rest:75,restHint:'75 s',
+    tip:'Manos en el borde de una silla estable, baja flexionando los codos hacia atrás y sube. Mantén los hombros lejos de las orejas y el recorrido corto.',
+    breath:'Inhala al bajar, exhala al subir.',prep:'La silla debe estar firme contra una pared. Por el antecedente de hombro, no bajes más allá de donde resulte cómodo y detente ante cualquier molestia.',diagram:'fig_dips'},
+  {id:'arms_towel_curl',short:'Curl con toalla',name:'Curl isométrico con toalla',type:'time',duration:30,sets:3,rest:50,restHint:'50 s',
+    tip:'Pisa un extremo de la toalla y sujeta el otro con las manos. Haz fuerza de curl contra la resistencia de la toalla manteniendo los codos pegados al cuerpo.',
+    breath:'Respira con normalidad mientras mantienes la tensión.',prep:'Una toalla resistente. Es la forma de trabajar bíceps en casa sin pesas.',diagram:'fig_towel_curl'},
+  {id:'arms_triceps_stretch',short:'Estiramiento tríceps',name:'Estiramiento de tríceps',type:'time',category:'cooldown',duration:30,sets:1,rest:15,restHint:'15 s',
+    tip:'Lleva una mano detrás de la nuca y acompaña el codo con la otra mano, sin tirar fuerte. Cambia de lado a mitad del tiempo.',
+    breath:'Respira con calma durante el estiramiento.',prep:'Sensación leve, nunca dolor. Si el hombro protesta, reduce el recorrido.',diagram:'fig_stretch_triceps'}
+];
+
+/* Hombros en casa (adaptada al antecedente de manguito rotador) */
+const SHOULDERS_ROUTINE = [
+  {id:'sh_circles',short:'Círculos de brazos',name:'Círculos de brazos',type:'time',category:'warmup',duration:40,sets:1,rest:20,restHint:'20 s',
+    tip:'Círculos pequeños hacia adelante y hacia atrás, aumentando poco a poco el tamaño solo si no hay molestia. Es el calentamiento obligatorio antes del resto.',
+    breath:'Respiración fluida y relajada.',prep:'De pie con los brazos relajados. Detente si aparece pinchazo en el hombro.',diagram:'fig_lateral_raise'},
+  {id:'sh_ext_rotation',short:'Rotación externa',name:'Rotación externa sin carga',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:45,restHint:'45 s',
+    tip:'Codos pegados al cuerpo y doblados a 90 grados. Abre los antebrazos hacia afuera en un recorrido corto y vuelve despacio. Es el ejercicio que protege el manguito rotador.',
+    breath:'Exhala al abrir, inhala al cerrar.',prep:'Sin carga. El recorrido es corto a propósito: calidad antes que amplitud.',diagram:'fig_ext_rotation'},
+  {id:'sh_lateral_raise',short:'Elevación lateral',name:'Elevación lateral',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:50,restHint:'50 s',
+    tip:'Sube los brazos por los lados hasta la altura del hombro, no más arriba, con los codos ligeramente flexionados. Baja despacio. Puedes usar dos botellas de agua como carga ligera.',
+    breath:'Exhala al subir, inhala al bajar.',prep:'Para el hombro operado, para a la altura del hombro: por encima aumenta el pinzamiento.',diagram:'fig_lateral_raise'},
+  {id:'sh_front_raise',short:'Elevación frontal',name:'Elevación frontal controlada',type:'reps',sets:3,repMin:10,repMax:12,defaultReps:10,rest:50,restHint:'50 s',
+    tip:'Sube los brazos al frente hasta la altura del hombro con el pulgar hacia arriba y baja con control. Sin impulso de la espalda.',
+    breath:'Exhala al subir, inhala al bajar.',prep:'Sin carga o con botellas ligeras. Detente ante cualquier dolor punzante.',diagram:'fig_front_raise'},
+  {id:'sh_scap_pushup',short:'Flexión escapular',name:'Flexión escapular (push-up plus)',type:'reps',sets:3,repMin:10,repMax:12,defaultReps:10,rest:50,restHint:'50 s',
+    tip:'En posición de plancha con los brazos estirados, junta los omóplatos dejando caer el pecho y luego empuja el suelo separándolos. Los codos no se flexionan: solo se mueven los omóplatos.',
+    breath:'Exhala al empujar, inhala al soltar.',prep:'Puedes hacerla contra una pared si en el suelo resulta exigente. Fortalece el serrato, que estabiliza el hombro.',diagram:'fig_scap_pushup'},
+  {id:'sh_cross_stretch',short:'Estiramiento cruzado',name:'Estiramiento cruzado posterior',type:'time',category:'cooldown',duration:30,sets:1,rest:15,restHint:'15 s',
+    tip:'Lleva un brazo cruzado frente al pecho y acompáñalo con la otra mano. Sensación leve, sin tirar del hombro. Cambia de lado a mitad del tiempo.',
+    breath:'Respira con calma y suelta el hombro.',prep:'Puedes omitirlo si notas molestia en lugar de estiramiento.',diagram:'fig_stretch_cross'}
+];
+
+/* Espalda en el CAF (máquinas documentadas) */
+const CAF_BACK_ROUTINE = [
+  {id:'caf_lat_pulldown',short:'Jalón dorsal',name:'Jalón dorsal prono',machine:'Jalón dorsal prono',type:'reps',sets:4,repMin:8,repMax:12,defaultReps:10,rest:120,restHint:'120 s',
+    tip:'Jalón dorsal documentado en la sala de fuerza. Agarre prono algo más ancho que los hombros. Lleva la barra al pecho bajando los codos, sin echar el tronco muy atrás. Controla la subida.',
+    breath:'Exhala al tirar hacia abajo, inhala al volver.',prep:'Ajusta el rodillo sobre los muslos. Empieza con una carga que te deje llegar a 12 repeticiones limpias.',diagram:'caf_lat_pulldown'},
+  {id:'caf_cable_row',short:'Remo en polea',name:'Remo bilateral en polea',machine:'Remo bilateral en polea',type:'reps',sets:4,repMin:10,repMax:12,defaultReps:10,rest:90,restHint:'90 s',
+    tip:'Remo en polea documentado en la sala de fuerza. Pecho alto y espalda neutra: lleva los codos hacia atrás pegados al cuerpo y junta los omóplatos al final. No balancees el tronco.',
+    breath:'Exhala al traer el agarre, inhala al soltar.',prep:'Rodillas ligeramente flexionadas. Si notas el hombro, reduce carga antes que recorrido.',diagram:'caf_cable_row'},
+  {id:'caf_back_stretch',short:'Estiramiento dorsal',name:'Estiramiento de dorsal',type:'time',category:'cooldown',duration:30,sets:1,rest:15,restHint:'15 s',
+    tip:'Sujeta un soporte fijo y deja caer el peso hacia atrás alargando el costado. Cambia de lado a mitad del tiempo.',
+    breath:'Respira hondo hacia el costado que estiras.',prep:'Estiramiento suave, sin colgarte ni forzar el hombro.',diagram:'fig_stretch_lat'}
+];
+
+/* Piernas en el CAF (máquinas documentadas) */
+const CAF_LEGS_ROUTINE = [
+  {id:'caf_leg_press',short:'Prensa horizontal',name:'Prensa horizontal',machine:'Prensa horizontal',type:'reps',sets:4,repMin:10,repMax:12,defaultReps:10,rest:120,restHint:'120 s',
+    tip:'Prensa documentada en la sala de fuerza. Pies al ancho de la cadera en el centro de la plataforma. Baja hasta donde la zona lumbar siga pegada al respaldo y empuja sin bloquear las rodillas al final.',
+    breath:'Inhala al bajar la plataforma, exhala al empujar.',prep:'Ajusta el respaldo antes de cargar. Si la espalda se despega del asiento, has bajado demasiado.',diagram:'caf_leg_press'},
+  {id:'caf_leg_curl',short:'Leg curl',name:'Leg curl acostado',machine:'Leg curl acostado',type:'reps',sets:3,repMin:10,repMax:12,defaultReps:10,rest:90,restHint:'90 s',
+    tip:'Leg curl documentado en la sala de fuerza. Boca abajo con el rodillo justo encima de los talones. Flexiona llevando los talones a los glúteos y baja despacio, sin despegar la cadera del banco.',
+    breath:'Exhala al flexionar, inhala al estirar.',prep:'Ajusta el rodillo a la altura del tendón de Aquiles, no sobre el gemelo.',diagram:'caf_leg_curl'},
+  {id:'caf_hip_abduction',short:'Abducción de cadera',name:'Abducción de cadera',machine:'Abducción de cadera',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:75,restHint:'75 s',
+    tip:'Máquina documentada en la sala de fuerza. Sentado con los apoyos por fuera de los muslos, abre las piernas con control y cierra despacio. El tronco no se inclina hacia atrás para ayudar.',
+    breath:'Exhala al abrir, inhala al cerrar.',prep:'Trabaja el glúteo medio, que estabiliza la cadera al caminar y en la sentadilla.',diagram:'caf_hip_abduction'},
+  {id:'caf_quad_stretch',short:'Estiramiento cuádriceps',name:'Estiramiento de cuádriceps',type:'time',category:'cooldown',duration:30,sets:1,rest:15,restHint:'15 s',
+    tip:'De pie, lleva el talón al glúteo sujetando el tobillo, con las rodillas juntas y la cadera ligeramente adelante. Cambia de lado a mitad del tiempo.',
+    breath:'Respira con calma durante el estiramiento.',prep:'Apóyate en una pared o en la máquina para mantener el equilibrio.',diagram:'fig_stretch_quad'}
+];
+
+/* Brazos en el CAF (máquinas documentadas) */
+const CAF_ARMS_ROUTINE = [
+  {id:'caf_preacher_curl',short:'Curl predicador',name:'Curl predicador',machine:'Curl predicador',type:'reps',sets:3,repMin:10,repMax:12,defaultReps:10,rest:90,restHint:'90 s',
+    tip:'Curl predicador documentado en la sala de fuerza. Axilas apoyadas en el soporte y codos fijos. Sube sin impulso y baja despacio sin estirar el codo de golpe al final.',
+    breath:'Exhala al subir, inhala al bajar.',prep:'Ajusta el asiento para que las axilas lleguen al borde del soporte sin encoger los hombros.',diagram:'caf_preacher_curl'},
+  {id:'caf_arms_triceps',short:'Extensión de tríceps',name:'Extensión de tríceps en máquina',machine:'Extensión de tríceps',type:'reps',sets:3,repMin:10,repMax:15,defaultReps:12,rest:75,restHint:'75 s',
+    tip:'Máquina documentada en la sala de fuerza. Codos pegados al cuerpo y quietos: solo se mueve el antebrazo. Extiende sin bloquear bruscamente y vuelve con control.',
+    breath:'Exhala al extender, inhala al volver.',prep:'Carga moderada. El hombro no debe participar en el movimiento.',diagram:'caf_triceps'},
+  {id:'caf_arms_stretch',short:'Estiramiento tríceps',name:'Estiramiento de tríceps',type:'time',category:'cooldown',duration:30,sets:1,rest:15,restHint:'15 s',
+    tip:'Mano detrás de la nuca acompañando el codo con la otra mano. Cambia de lado a mitad del tiempo.',
+    breath:'Respira con calma durante el estiramiento.',prep:'Sensación leve, nunca dolor en el hombro.',diagram:'fig_stretch_triceps'}
+];
+
+/* Hombros en el CAF (máquina documentada, con cautela por el manguito) */
+const CAF_SHOULDERS_ROUTINE = [
+  {id:'caf_sh_rotation',short:'Rotación externa',name:'Rotación externa de calentamiento',type:'reps',category:'warmup',sets:2,repMin:12,repMax:15,defaultReps:12,rest:40,restHint:'40 s',
+    tip:'Antes de cargar el hombro, dos series de rotación externa sin peso con los codos pegados al cuerpo. No es opcional con tu antecedente de manguito rotador.',
+    breath:'Exhala al abrir, inhala al cerrar.',prep:'Sin carga, recorrido corto y sin dolor.',diagram:'fig_ext_rotation'},
+  {id:'caf_shoulder_press',short:'Press de hombros',name:'Press de hombros neutro',machine:'Press de hombros',type:'reps',sets:3,repMin:8,repMax:12,defaultReps:10,rest:120,restHint:'120 s',
+    tip:'Press de hombros documentado en la sala de fuerza, con agarre neutro (palmas enfrentadas), que es el más amable con el manguito rotador. Sube sin arquear la espalda y no bajes más allá de la altura de las orejas.',
+    breath:'Exhala al empujar hacia arriba, inhala al bajar.',prep:'Empieza con carga baja. Ante cualquier pinchazo en el hombro, detén la serie: este es el ejercicio de más riesgo de la app para ti.',diagram:'caf_shoulder_press'},
+  {id:'caf_sh_lateral',short:'Elevación lateral',name:'Elevación lateral',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:60,restHint:'60 s',
+    tip:'Con mancuernas ligeras o sin carga, sube por los lados solo hasta la altura del hombro y baja despacio. Por encima de esa altura aumenta el pinzamiento.',
+    breath:'Exhala al subir, inhala al bajar.',prep:'Si no hay mancuernas disponibles, hazlo sin carga alargando la bajada.',diagram:'fig_lateral_raise'},
+  {id:'caf_sh_stretch',short:'Estiramiento cruzado',name:'Estiramiento cruzado posterior',type:'time',category:'cooldown',duration:30,sets:1,rest:15,restHint:'15 s',
+    tip:'Brazo cruzado frente al pecho acompañado con la otra mano. Cambia de lado a mitad del tiempo.',
+    breath:'Respira con calma y suelta el hombro.',prep:'Sensación leve. Omítelo si notas molestia en lugar de estiramiento.',diagram:'fig_stretch_cross'}
+];
+
 /* Estructura extensible de categorías musculares */
 const CATEGORIES = [
   {
@@ -1771,16 +1972,48 @@ const CATEGORIES = [
     isReady: true
   },
   {
-    id: 'other',
-    name: 'Otras rutinas',
-    short: 'Otras',
-    tagline: 'Espalda, piernas, brazos y cuerpo completo',
-    desc: 'Estructura preparada para incorporar futuros entrenamientos de piernas, espalda, brazos y cuerpo completo.',
-    icon: 'flame',
-    routinesCount: 0,
-    availableRoutines: [],
-    isReady: false,
-    badgeText: 'Próximamente'
+    id: 'back',
+    name: 'Espalda',
+    short: 'Espalda',
+    tagline: 'Postura y fuerza de tracción',
+    desc: 'Espalda alta y baja: en casa con peso corporal y en el CAF con jalón dorsal y remo en polea.',
+    icon: 'back',
+    routinesCount: 2,
+    availableRoutines: ['back', 'caf-back'],
+    isReady: true
+  },
+  {
+    id: 'shoulders',
+    name: 'Hombros',
+    short: 'Hombros',
+    tagline: 'Movilidad y estabilidad del hombro',
+    desc: 'Rutinas adaptadas al antecedente de manguito rotador: rotación externa, recorridos cortos y nada por encima del hombro.',
+    icon: 'shoulders',
+    routinesCount: 2,
+    availableRoutines: ['shoulders', 'caf-shoulders'],
+    isReady: true
+  },
+  {
+    id: 'arms',
+    name: 'Brazos',
+    short: 'Brazos',
+    tagline: 'Bíceps y tríceps',
+    desc: 'Tríceps y bíceps: sin pesas en casa, con curl predicador y extensión de tríceps en el CAF.',
+    icon: 'arms',
+    routinesCount: 2,
+    availableRoutines: ['arms', 'caf-arms'],
+    isReady: true
+  },
+  {
+    id: 'legs',
+    name: 'Piernas',
+    short: 'Piernas',
+    tagline: 'Base de fuerza del tren inferior',
+    desc: 'Cuádriceps, glúteos, isquiotibiales y gemelos: peso corporal en casa y prensa, leg curl y abducción en el CAF.',
+    icon: 'legs',
+    routinesCount: 2,
+    availableRoutines: ['legs', 'caf-legs'],
+    isReady: true
   }
 ];
 
@@ -1797,6 +2030,7 @@ const ALL_ROUTINES = {
     level: 'Intermedio',
     equip: 'Ninguno (opcional: superficie estable)',
     exercisesCount: 5,
+    warmup: true,
     exercises: CHEST_ROUTINE
   },
   abs: {
@@ -1818,19 +2052,89 @@ const ALL_ROUTINES = {
     desc:'Trabajo de pecho en chest press, con calentamiento cuidadoso para el manguito rotador y alternativas si algún movimiento molesta.',
     estDuration:'25–35 min', level:'Intermedio (ajusta la carga)',
     equip:'Chest press y extensión de tríceps documentados; flexiones sin equipo',
+    warmup: true,
     exercisesCount:CAF_CHEST_ROUTINE.length, exercises:CAF_CHEST_ROUTINE
   },
   'caf-abs': {
-    id:'caf-abs', categoryId:'home', categoryName:'Rutinas en el CAF', name:'Abdomen en el CAF',
+    id:'caf-abs', categoryId:'abs', categoryName:'Abdominales', name:'Abdomen en el CAF',
     title:'Abdomen · gimnasio de la universidad (CAF)',
     desc:'Estabilidad y resistencia del core con opciones de peso corporal y kettlebell documentada.',
     estDuration:'20–30 min', level:'Intermedio (control primero)',
     equip:'Peso corporal; kettlebell documentada para una variante',
     exercisesCount:CAF_ABS_ROUTINE.length, exercises:CAF_ABS_ROUTINE
+  },
+  back: {
+    id:'back', categoryId:'back', categoryName:'Espalda', name:'Espalda en casa',
+    title:'Rutina de espalda en casa',
+    desc:'Fortalece la espalda alta y baja sin equipo, con énfasis en la postura y la estabilidad del tronco.',
+    estDuration:'20–25 min', level:'Intermedio',
+    equip:'Ninguno (colchoneta recomendada)',
+    exercisesCount:BACK_ROUTINE.length, exercises:BACK_ROUTINE
+  },
+  legs: {
+    id:'legs', categoryId:'legs', categoryName:'Piernas', name:'Piernas en casa',
+    title:'Rutina de piernas en casa',
+    desc:'Cuádriceps, glúteos, isquiotibiales y gemelos con peso corporal, sin saltos ni impacto.',
+    estDuration:'25–30 min', level:'Intermedio',
+    equip:'Ninguno (una pared para la isométrica)',
+    exercisesCount:LEGS_ROUTINE.length, exercises:LEGS_ROUTINE
+  },
+  arms: {
+    id:'arms', categoryId:'arms', categoryName:'Brazos', name:'Brazos en casa',
+    title:'Rutina de brazos en casa',
+    desc:'Tríceps y bíceps sin pesas, combinando flexiones cerradas, fondos en silla y trabajo isométrico.',
+    estDuration:'20–25 min', level:'Intermedio',
+    equip:'Una silla estable y una toalla',
+    exercisesCount:ARMS_ROUTINE.length, exercises:ARMS_ROUTINE
+  },
+  shoulders: {
+    id:'shoulders', categoryId:'shoulders', categoryName:'Hombros', name:'Hombros en casa',
+    title:'Rutina de hombros en casa',
+    desc:'Rutina adaptada al antecedente de manguito rotador: rotación externa, recorridos cortos y nada por encima del hombro.',
+    estDuration:'20–25 min', level:'Intermedio (prioriza el control)',
+    equip:'Ninguno (opcional: dos botellas de agua)',
+    exercisesCount:SHOULDERS_ROUTINE.length, exercises:SHOULDERS_ROUTINE
+  },
+  'caf-back': {
+    id:'caf-back', categoryId:'back', categoryName:'Espalda', name:'Espalda en el CAF',
+    title:'Espalda · gimnasio de la universidad (CAF)',
+    desc:'Jalón dorsal y remo en polea, las dos máquinas de espalda documentadas en la sala de fuerza.',
+    estDuration:'25–35 min', level:'Intermedio (ajusta la carga)',
+    equip:'Jalón dorsal prono y remo bilateral en polea',
+    exercisesCount:CAF_BACK_ROUTINE.length, exercises:CAF_BACK_ROUTINE
+  },
+  'caf-legs': {
+    id:'caf-legs', categoryId:'legs', categoryName:'Piernas', name:'Piernas en el CAF',
+    title:'Piernas · gimnasio de la universidad (CAF)',
+    desc:'Prensa horizontal, leg curl y abducción de cadera, las tres estaciones de pierna documentadas.',
+    estDuration:'30–40 min', level:'Intermedio (ajusta la carga)',
+    equip:'Prensa horizontal, leg curl acostado y abducción de cadera',
+    exercisesCount:CAF_LEGS_ROUTINE.length, exercises:CAF_LEGS_ROUTINE
+  },
+  'caf-arms': {
+    id:'caf-arms', categoryId:'arms', categoryName:'Brazos', name:'Brazos en el CAF',
+    title:'Brazos · gimnasio de la universidad (CAF)',
+    desc:'Curl predicador y extensión de tríceps, las dos estaciones de brazo documentadas en la sala de fuerza.',
+    estDuration:'20–30 min', level:'Intermedio (ajusta la carga)',
+    equip:'Curl predicador y extensión de tríceps',
+    exercisesCount:CAF_ARMS_ROUTINE.length, exercises:CAF_ARMS_ROUTINE
+  },
+  'caf-shoulders': {
+    id:'caf-shoulders', categoryId:'shoulders', categoryName:'Hombros', name:'Hombros en el CAF',
+    title:'Hombros · gimnasio de la universidad (CAF)',
+    desc:'Press de hombros neutro con calentamiento obligatorio de manguito rotador y tope a la altura del hombro.',
+    estDuration:'25–30 min', level:'Intermedio (empieza ligero)',
+    equip:'Press de hombros documentado; mancuernas ligeras opcionales',
+    exercisesCount:CAF_SHOULDERS_ROUTINE.length, exercises:CAF_SHOULDERS_ROUTINE
   }
 };
 
-const ROUTINE_DEFS = {chest:CHEST_ROUTINE,abs:ABS_ROUTINE,'caf-chest':CAF_CHEST_ROUTINE,'caf-abs':CAF_ABS_ROUTINE};
+const ROUTINE_DEFS = {
+  chest:CHEST_ROUTINE, abs:ABS_ROUTINE, back:BACK_ROUTINE, legs:LEGS_ROUTINE,
+  arms:ARMS_ROUTINE, shoulders:SHOULDERS_ROUTINE,
+  'caf-chest':CAF_CHEST_ROUTINE, 'caf-abs':CAF_ABS_ROUTINE, 'caf-back':CAF_BACK_ROUTINE,
+  'caf-legs':CAF_LEGS_ROUTINE, 'caf-arms':CAF_ARMS_ROUTINE, 'caf-shoulders':CAF_SHOULDERS_ROUTINE
+};
 
 const SUB_TIP = 'Sin superficie estable: haz flexiones normales con el mismo control y la misma intención. Cuerpo en línea recta, codos a unos 45°.';
 
@@ -1947,7 +2251,7 @@ store.init();
    4. ESTADO DE NAVEGACIÓN Y CONFIGURACIÓN
    ===================================================================== */
 const ui = {
-  view: 'home', // 'home' | 'cat-chest' | 'cat-abs' | 'routine-detail' | 'progress' | 'settings'
+  view: 'home', // 'home' | 'routines' | 'cat-<categoria>' | 'routine-detail' | 'progress' | 'settings'
   activeCategory: 'abs', // categoría seleccionada
   activeRoutineId: 'abs', // rutina mostrada en detalle
   metric: 'reps',
@@ -1960,15 +2264,22 @@ const ui = {
   lastSave: 0
 };
 
-let cfgChest, cfgAbs, cfgCafChest, cfgCafAbs, settings, routineChest, routineAbs, routineCafChest, routineCafAbs, history, session;
+/* Registro de rutinas: cfgs[id] guarda los ajustes del usuario y routines[id]
+   la rutina ya construida. Añadir una rutina es añadirla a ROUTINE_DEFS. */
+let cfgs = {}, routines = {}, settings, history, session;
 
-function routineFor(id){
-  if(id==='chest') return routineChest;
-  if(id==='caf-chest') return routineCafChest;
-  if(id==='caf-abs') return routineCafAbs;
-  return routineAbs;
-}
-function configFor(id){ return id==='chest'?cfgChest:id==='caf-chest'?cfgCafChest:id==='caf-abs'?cfgCafAbs:cfgAbs; }
+/* Las cuatro rutinas originales conservan su clave de almacenamiento
+   histórica para no perder la configuración ya guardada en el móvil. */
+const CFG_KEYS = {
+  chest: KEY_CFG,
+  abs: KEY_CFG_ABS,
+  'caf-chest': 'caf.chest.cfg.v1',
+  'caf-abs': 'caf.abs.cfg.v1'
+};
+const cfgKey = id => CFG_KEYS[id] || ('entrenador.cfg.' + id + '.v1');
+
+function routineFor(id){ return routines[id] || routines.abs; }
+function configFor(id){ return cfgs[id] || cfgs.abs; }
 
 function normalizeEx(d,o){
   const sets=clamp(toInt(o.sets,d.sets),1,10);
@@ -2007,11 +2318,13 @@ function activeDefRoutine(){
 }
 
 const saveCfg = ()=>{
-  store.set(KEY_CFG, cfgChest);
-  store.set(KEY_CFG_ABS, cfgAbs);
-  store.set('caf.chest.cfg.v1',cfgCafChest);
-  store.set('caf.abs.cfg.v1',cfgCafAbs);
+  Object.keys(cfgs).forEach(id=>store.set(cfgKey(id), cfgs[id]));
 };
+/* Reconstruye una rutina tras cambiar su configuración. */
+function rebuildRoutine(id){
+  if(!ROUTINE_DEFS[id]) return;
+  routines[id] = buildRoutine(ROUTINE_DEFS[id], cfgs[id]);
+}
 const saveHistory = ()=>store.set(KEY_HIS, history);
 function saveSession(){ ui.lastSave=Date.now(); store.set(KEY_SES, session); }
 
@@ -2165,15 +2478,11 @@ function sanitizeSession(raw){
 }
 
 /* Carga inicial */
-cfgChest = sanitizeCfg(store.get(KEY_CFG), CHEST_ROUTINE);
-cfgAbs = sanitizeCfg(store.get(KEY_CFG_ABS), ABS_ROUTINE);
-cfgCafChest = sanitizeCfg(store.get('caf.chest.cfg.v1'), CAF_CHEST_ROUTINE);
-cfgCafAbs = sanitizeCfg(store.get('caf.abs.cfg.v1'), CAF_ABS_ROUTINE);
-settings = {...DEFAULT_SETTINGS, ...cfgChest.settings, ...cfgAbs.settings};
-routineChest = buildRoutine(CHEST_ROUTINE, cfgChest);
-routineAbs = buildRoutine(ABS_ROUTINE, cfgAbs);
-routineCafChest = buildRoutine(CAF_CHEST_ROUTINE, cfgCafChest);
-routineCafAbs = buildRoutine(CAF_ABS_ROUTINE, cfgCafAbs);
+Object.keys(ROUTINE_DEFS).forEach(id=>{
+  cfgs[id] = sanitizeCfg(store.get(cfgKey(id)), ROUTINE_DEFS[id]);
+  routines[id] = buildRoutine(ROUTINE_DEFS[id], cfgs[id]);
+});
+settings = {...DEFAULT_SETTINGS, ...cfgs.chest.settings, ...cfgs.abs.settings};
 
 history = (Array.isArray(store.get(KEY_HIS))?store.get(KEY_HIS):[]).map(sanitizeRecord).filter(Boolean);
 sortHistory();
@@ -2433,9 +2742,9 @@ function completeTimedSet(early){
   touch();
   entry.status='done';
   entry.reps=e.duration || 30;
-  entry.sub=(rot===routineChest&&e.id==='pies'&&settings.subPies) ||
-            (rot===routineAbs&&e.id==='jumping_jacks'&&settings.absAltJacks) ||
-            (rot===routineAbs&&e.id==='v_ups'&&settings.absAltVUps);
+  entry.sub=(rot===routines.chest&&e.id==='pies'&&settings.subPies) ||
+            (rot===routines.abs&&e.id==='jumping_jacks'&&settings.absAltJacks) ||
+            (rot===routines.abs&&e.id==='v_ups'&&settings.absAltVUps);
   s.workTimer=null;
   s.draft=null;
   vibrate([220,110,220]);
@@ -2629,9 +2938,9 @@ function completeSet(){
   entry.status='done';
   entry.reps=reps;
   entry.rpe=d.rpe||null;
-  entry.sub=(rot===routineChest&&e.id==='pies'&&settings.subPies) ||
-            (rot===routineAbs&&e.id==='v_ups'&&settings.absAltVUps) ||
-            (rot===routineAbs&&e.id==='lying_leg_raises'&&settings.absAltLegRaises);
+  entry.sub=(rot===routines.chest&&e.id==='pies'&&settings.subPies) ||
+            (rot===routines.abs&&e.id==='v_ups'&&settings.absAltVUps) ||
+            (rot===routines.abs&&e.id==='lying_leg_raises'&&settings.absAltLegRaises);
   s.draft=null;
   stopTempo();
 
@@ -2715,10 +3024,7 @@ function setExField(rotId, idx, key, raw){
   }
 
   cfgObj.routine[d.id]=next;
-  if(rotId==='chest') routineChest=buildRoutine(CHEST_ROUTINE,cfgChest);
-  else if(rotId==='caf-chest') routineCafChest=buildRoutine(CAF_CHEST_ROUTINE,cfgCafChest);
-  else if(rotId==='caf-abs') routineCafAbs=buildRoutine(CAF_ABS_ROUTINE,cfgCafAbs);
-  else routineAbs=buildRoutine(ABS_ROUTINE,cfgAbs);
+  rebuildRoutine(rotId);
   saveCfg();
   if(session&&session.routineId===rotId){ reconcile(session); saveSession(); }
   return {ok:true};
@@ -2794,14 +3100,14 @@ async function exitSummaryIfActive(){
 }
 
 function exportData(){
-  const payload={app:'entrenador',version:3,exportedAt:new Date().toISOString(),history,config:{chest:cfgChest,abs:cfgAbs,cafChest:cfgCafChest,cafAbs:cfgCafAbs}};
+  const payload={app:'entrenador',version:4,exportedAt:new Date().toISOString(),history,config:{...cfgs}};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download='entrenador-datos-'+dateStamp()+'.json'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000); toast('Archivo exportado correctamente');
 }
 async function copyJson(){
-  const txt=JSON.stringify({app:'entrenador',version:3,exportedAt:new Date().toISOString(),history,config:{chest:cfgChest,abs:cfgAbs,cafChest:cfgCafChest,cafAbs:cfgCafAbs}});
+  const txt=JSON.stringify({app:'entrenador',version:4,exportedAt:new Date().toISOString(),history,config:{...cfgs}});
   try{ await navigator.clipboard.writeText(txt); toast('JSON copiado al portapapeles'); }catch(e){ toast('Tu navegador no permite copiar; usa «Exportar»'); }
 }
 async function importData(data){
@@ -2819,14 +3125,14 @@ async function importData(data){
   } else if(choice==='replace'){
     history=clean; sortHistory(); saveHistory();
     if(data.config){
-      if(data.config.chest) cfgChest=sanitizeCfg(data.config.chest, CHEST_ROUTINE);
-      if(data.config.abs) cfgAbs=sanitizeCfg(data.config.abs, ABS_ROUTINE);
-      if(data.config.cafChest) cfgCafChest=sanitizeCfg(data.config.cafChest, CAF_CHEST_ROUTINE);
-      if(data.config.cafAbs) cfgCafAbs=sanitizeCfg(data.config.cafAbs, CAF_ABS_ROUTINE);
-      routineChest=buildRoutine(CHEST_ROUTINE, cfgChest);
-      routineAbs=buildRoutine(ABS_ROUTINE, cfgAbs);
-      routineCafChest=buildRoutine(CAF_CHEST_ROUTINE,cfgCafChest);
-      routineCafAbs=buildRoutine(CAF_ABS_ROUTINE,cfgCafAbs);
+      /* Los archivos de la versión 3 usaban otros nombres para las rutinas del CAF. */
+      const LEGACY={cafChest:'caf-chest',cafAbs:'caf-abs'};
+      Object.keys(data.config).forEach(k=>{
+        const id=LEGACY[k]||k;
+        if(!ROUTINE_DEFS[id]) return;
+        cfgs[id]=sanitizeCfg(data.config[k], ROUTINE_DEFS[id]);
+        rebuildRoutine(id);
+      });
       saveCfg();
     }
     toast('Historial reemplazado'); render();
@@ -2852,6 +3158,38 @@ function sectionIllustration(kind){
       <path d="M40 21v39" stroke="#c7b0a7" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
     </svg>`;
   }
+  if(kind==='back'){
+    // Espalda vista desde atrás: dorsales en forma de V.
+    return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+      <path d="M31 10c3 3 15 3 18 0l8 7c6 3 9 8 9 14l-2 14-7 5-4 20H25l-4-20-7-5-2-14c0-6 3-11 9-14z" fill="#223748" stroke="#6d93b5" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M36 22 23 32l3 18 10 6zm8 0 13 10-3 18-10 6z" fill="rgba(255,107,53,.3)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M40 20v40" stroke="#9bb3cb" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(kind==='legs'){
+    // Piernas de frente con el cuádriceps destacado.
+    return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+      <path d="M24 8h32l3 14-4 10-3 24-2 16H46l-2-16-4-14-4 14-2 16H24l-2-16-3-24-4-10z" fill="#223748" stroke="#6d93b5" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M28 24c3-2 7-2 9 0l-1 16c-3 2-6 2-9 0zm15 0c2-2 6-2 9 0l1 16c-3 2-6 2-9 0z" fill="rgba(255,107,53,.32)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M27 50h10m6 0h10" stroke="#9bb3cb" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+    </svg>`;
+  }
+  if(kind==='arms'){
+    // Brazo flexionado con el bíceps destacado.
+    return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+      <path d="M14 56c0-10 5-18 13-22l12-6c5-2 10 0 12 5l6 15c2 6-1 12-7 14l-14 5c-10 3-22-1-22-11z" fill="#223748" stroke="#6d93b5" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M28 34c7-5 15-3 18 4 2 6-2 12-9 13-7 1-12-3-12-9 0-3 1-6 3-8z" fill="rgba(255,107,53,.34)" stroke="var(--accent)" stroke-width="2"/>
+      <path d="M52 20l10-6m-6 14 12-3" stroke="#9bb3cb" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if(kind==='shoulders'){
+    // Deltoides destacados sobre el contorno del tronco.
+    return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+      <path d="M33 12h14l12 6c5 3 7 8 7 14l-2 10-6 3-3 23H25l-3-23-6-3-2-10c0-6 2-11 7-14z" fill="#223748" stroke="#6d93b5" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M26 20c-6 2-10 7-10 14 0 3 3 5 7 4 4-1 6-5 7-10zm28 0c6 2 10 7 10 14 0 3-3 5-7 4-4-1-6-5-7-10z" fill="rgba(255,107,53,.34)" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M40 18v34" stroke="#9bb3cb" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
   // CAF: chest press y kettlebell, ambos documentados en el gimnasio.
   return `<svg viewBox="0 0 80 80" aria-hidden="true" focusable="false">
     <path d="M12 68V16c0-3 2-5 5-5h27v57M8 68h39M20 18h18M24 23v17m10-17v17M20 41h18M18 54h19v5H18z" fill="none" stroke="#8ca8c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2859,6 +3197,28 @@ function sectionIllustration(kind){
     <path d="M51 46h20l-2 20c-.2 2-2 3-4 3h-8c-2 0-3.8-1-4-3z" fill="rgba(255,107,53,.32)" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
   </svg>`;
 }
+
+/* Primitivas para componer figuras. Todas trabajan dentro del viewBox
+   160x100 con el suelo en y=86, para que todos los diagramas compartan
+   escala y proporciones. */
+const dFloor = (y=86)=>`<rect x="12" y="${y}" width="136" height="5" rx="2.5" class="hd-mat"/>`;
+const dWall  = (x=24)=>`<rect x="${x-5}" y="16" width="5" height="70" rx="2" class="hd-mat"/>`;
+const dHead  = (x,y,r=8)=>`<circle cx="${x}" cy="${y}" r="${r}" class="hd-head"/>`;
+const dTorso = (x1,y1,x2,y2,w=7.5)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="hd-torso" stroke-width="${w}"/>`;
+const dLimb  = (d,w=4.5)=>`<path d="${d}" class="hd-limb" stroke-width="${w}"/>`;
+const dJoint = (x,y,r=2.6)=>`<circle cx="${x}" cy="${y}" r="${r}" class="hd-joint"/>`;
+const dHand  = (x,y)=>`<rect x="${x-6}" y="${y-2.2}" width="12" height="4.4" rx="2.2" class="hd-hand"/>`;
+const dCore  = (x,y,rx=10,ry=5,rot=0)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" class="hd-core"/>`;
+const dCap   = t=>`<text x="80" y="14" text-anchor="middle" class="hd-txt">${t}</text>`;
+/* Flecha con punta: d es el trazo y tip el triangulo del extremo. */
+const dArrow = (d,tip)=>`<path d="${d}" class="hd-arrow"/>${tip?`<polygon points="${tip}" fill="var(--ok)"/>`:''}`;
+/* Envuelve las partes que se mueven para que recorran el gesto. */
+const dMove  = (inner,mx,my,dur)=>`<g class="hd-rep" style="--mx:${mx||0}px;--my:${my||0}px${dur?`;--dur:${dur}`:''}">${inner}</g>`;
+const dSwing = (inner,rot,ox,oy)=>`<g class="hd-swing" style="--rot:${rot}deg;--ox:${ox};--oy:${oy}">${inner}</g>`;
+const dFig   = inner=>`<svg viewBox="0 0 160 100" class="svg-diagram" aria-hidden="true" focusable="false">${inner}</svg>`;
+/* Banco o maquina: asiento con respaldo, mirando a la derecha. */
+const dBench = (x,y,w=34,h=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" class="hd-machine"/>`;
+const dFrame = d=>`<path d="${d}" fill="none" class="hd-machine"/>`;
 
 function exerciseDiagram(id, side){
   const sText = side === 'right' ? 'Lado derecho' : 'Lado izquierdo';
@@ -3202,6 +3562,208 @@ function exerciseDiagram(id, side){
         <text x="80" y="14" text-anchor="middle" class="hd-txt">Rotación suave · Lado derecho</text>
       </svg>`;
 
+    /* ---- PIERNAS ---- */
+    case 'fig_squat':
+      return dFig(dFloor()
+        + dMove(dHead(84,27) + dTorso(81,36,72,58) + dCore(76,48,9,4.5,-22)
+                + dLimb('M80 39 L102 47') + dLimb('M72 58 L94 61 L89 86',5) + dJoint(94,61), 0, 8)
+        + dArrow('M122 44 L122 66','118,62 122,71 126,62')
+        + dCap('Rodillas en linea · Pecho alto'));
+
+    case 'fig_lunge':
+      return dFig(dFloor()
+        + dMove(dHead(80,24) + dTorso(80,32,80,57) + dCore(80,46,8,4.5)
+                + dLimb('M80 57 L102 66 L102 86',5) + dJoint(102,66)
+                + dLimb('M80 57 L58 70 L50 86',5) + dJoint(58,70)
+                + dLimb('M80 36 L73 54'), 0, 6)
+        + dArrow('M124 46 L124 66','120,62 124,71 128,62')
+        + dCap('Tronco vertical · Rodilla estable'));
+
+    case 'fig_bridge':
+      return dFig(dFloor()
+        + dHead(32,77) + dLimb('M118 86 L104 62',5) + dJoint(104,62)
+        + dMove(dTorso(42,77,86,63) + dCore(66,70,11,5,-18) + dLimb('M86 63 L104 62',5), 0, 7)
+        + dArrow('M94 42 L94 56','90,52 94,60 98,52')
+        + dCap('Gluteos activos · Costillas abajo'));
+
+    case 'fig_wall_sit':
+      return dFig(dWall(26) + dFloor()
+        + dHead(42,34) + dTorso(40,42,40,62,8) + dCore(44,55,8,4)
+        + dLimb('M40 62 L76 63 L76 86',5) + dJoint(76,63)
+        + dLimb('M41 46 L60 55')
+        + dCap('Muslos paralelos · Espalda en pared'));
+
+    case 'fig_calf':
+      return dFig(dFloor()
+        + dMove(dHead(80,26) + dTorso(80,34,80,58,8) + dLimb('M80 58 L80 80',5) + dLimb('M80 37 L93 51'), 0, -5)
+        + dLimb('M70 84 L92 84',4)
+        + dArrow('M116 62 L116 44','112,48 116,39 120,48')
+        + dCap('Sube despacio · Baja controlado'));
+
+    /* ---- ESPALDA ---- */
+    case 'fig_superman':
+      return dFig(dFloor()
+        + dMove(dHead(50,63) + dTorso(58,65,110,67,8) + dCore(84,66,12,5)
+                + dLimb('M58 65 L34 55') + dLimb('M110 67 L134 57',5), 0, -5)
+        + dArrow('M84 42 L84 28','80,32 84,23 88,32')
+        + dCap('Eleva poco · Cuello largo'));
+
+    case 'fig_bird_dog':
+      return dFig(dFloor()
+        + dLimb('M58 51 L58 84',4.5) + dLimb('M102 53 L107 84',4.5)
+        + dHead(48,47) + `<path d="M56 51 Q80 47 102 53" class="hd-torso" stroke-width="8" fill="none"/>`
+        + dCore(79,51,11,5)
+        + dMove(dLimb('M58 51 L32 43') + dLimb('M102 53 L130 45',5), 0, -4)
+        + dCap('Cadera estable · Sin girar'));
+
+    case 'fig_ytw':
+      return dFig(dFloor()
+        + dHead(80,59) + dTorso(80,66,80,80,8) + dCore(80,71,11,5)
+        + dMove(dLimb('M74 66 L52 46') + dLimb('M86 66 L108 46'), 0, -5)
+        + dCap('Pulgares arriba · Hombros abajo'));
+
+    case 'fig_scap':
+      return dFig(dHead(80,28) + dTorso(80,36,80,72,9) + dFloor()
+        + dArrow('M56 50 L71 50','67,46 76,50 67,54')
+        + dArrow('M104 50 L89 50','93,46 84,50 93,54')
+        + dCap('Junta omoplatos · Sin subir hombros'));
+
+    case 'fig_cat_cow':
+      return dFig(dFloor()
+        + dLimb('M58 55 L58 84',4.5) + dLimb('M104 57 L109 84',4.5) + dHead(46,51)
+        + dMove(`<path d="M56 55 Q80 44 104 57" class="hd-torso" stroke-width="8" fill="none"/>`, 0, -6)
+        + dCap('Redondea y arquea · Sin prisa'));
+
+    case 'fig_child':
+      return dFig(dFloor()
+        + `<path d="M46 82 Q64 58 98 64" class="hd-torso" stroke-width="8" fill="none"/>`
+        + dHead(40,80) + dLimb('M46 80 L18 78') + dLimb('M98 64 L108 84',5)
+        + dCap('Respira hacia la espalda'));
+
+    /* ---- BRAZOS Y HOMBROS ---- */
+    case 'fig_dips':
+      return dFig(dFloor() + dBench(98,56,42,5) + dFrame('M102 61 L102 86 M134 61 L134 86')
+        + dMove(dHead(68,36) + dTorso(69,44,73,66) + dLimb('M69 44 L100 54',5)
+                + dLimb('M73 66 L46 77 L40 86',5) + dJoint(46,77), 0, 7)
+        + dArrow('M54 46 L54 62','50,58 54,67 58,58')
+        + dCap('Codos atras · Hombros lejos de orejas'));
+
+    case 'fig_towel_curl':
+      return dFig(dFloor()
+        + dHead(80,24) + dTorso(80,32,80,60,8) + dLimb('M80 60 L78 84',5)
+        + dMove(dLimb('M79 38 L66 54 L84 54',4.5) + dHand(86,54), 0, -5)
+        + dCap('Aprieta y resiste · Codos fijos'));
+
+    case 'fig_lateral_raise':
+      return dFig(dFloor()
+        + dHead(80,24) + dTorso(80,32,80,64,8) + dLimb('M80 64 L73 86',4.5) + dLimb('M80 64 L87 86',4.5)
+        + dMove(dLimb('M76 38 L50 46') + dLimb('M84 38 L110 46'), 0, -7)
+        + dCap('Sube hasta los hombros · Sin dolor'));
+
+    case 'fig_front_raise':
+      return dFig(dFloor()
+        + dHead(74,24) + dTorso(76,32,76,64,8) + dLimb('M76 64 L74 86',5)
+        + dMove(dLimb('M78 38 L108 49') + dHand(110,49), 0, -8)
+        + dCap('Sube al nivel del hombro'));
+
+    case 'fig_ext_rotation':
+      return dFig(dFloor()
+        + dHead(80,26) + dTorso(80,34,80,68,9)
+        + dLimb('M72 41 L69 55 L53 57',4.5) + dLimb('M88 41 L91 55 L107 57',4.5)
+        + dArrow('M46 68 L36 68','40,64 31,68 40,72')
+        + dArrow('M114 68 L124 68','120,64 129,68 120,72')
+        + dCap('Codos pegados · Giro corto'));
+
+    case 'fig_scap_pushup':
+      return dFig(dFloor()
+        + dLimb('M108 49 L105 80',5) + dHand(105,82) + dLimb('M48 70 L42 82',4.5)
+        + dMove(dHead(118,42) + dTorso(110,46,48,70,8) + dCore(84,58,11,5), 0, 4)
+        + dCap('Empuja el suelo · Separa omoplatos'));
+
+    /* ---- ESTIRAMIENTOS ---- */
+    case 'fig_stretch_ham':
+      return dFig(dFloor()
+        + dHead(56,52) + `<path d="M62 56 Q76 62 92 66" class="hd-torso" stroke-width="8" fill="none"/>`
+        + dLimb('M92 66 L132 72',5) + dLimb('M64 58 L104 70')
+        + dCap('Espalda larga · Tira desde la cadera'));
+
+    case 'fig_stretch_quad':
+      return dFig(dFloor()
+        + dHead(76,24) + dTorso(76,32,76,58,8) + dLimb('M76 58 L74 84',5)
+        + dLimb('M76 58 L98 72 L80 62',5) + dLimb('M76 40 L92 62')
+        + dCap('Rodillas juntas · Cadera adelante'));
+
+    case 'fig_stretch_triceps':
+      return dFig(dFloor()
+        + dHead(80,28) + dTorso(80,36,80,68,8) + dLimb('M80 68 L74 86',4.5) + dLimb('M80 68 L86 86',4.5)
+        + dLimb('M84 40 L94 22 L74 26',4.5) + dHand(72,27)
+        + dCap('Codo arriba · Sin forzar el hombro'));
+
+    case 'fig_stretch_cross':
+      return dFig(dFloor()
+        + dHead(80,26) + dTorso(80,34,80,66,8) + dLimb('M80 66 L74 86',4.5) + dLimb('M80 66 L86 86',4.5)
+        + dLimb('M74 40 L108 46',4.5) + dLimb('M88 40 L104 52',4.5)
+        + dCap('Cruza el brazo · Sensacion leve'));
+
+    case 'fig_stretch_lat':
+      return dFig(dFloor()
+        + dHead(74,26) + `<path d="M76 34 Q84 50 86 66" class="hd-torso" stroke-width="8" fill="none"/>`
+        + dLimb('M86 66 L80 86',4.5) + dLimb('M86 66 L94 86',4.5)
+        + dLimb('M76 38 L58 22',4.5) + dHand(56,21)
+        + dCap('Alarga el costado · Sin girar'));
+
+    /* ---- MAQUINAS DEL CAF ---- */
+    case 'caf_lat_pulldown':
+      return dFig(dFrame('M26 18 L26 86 M26 22 L104 22')
+        + `<line x1="96" y1="24" x2="96" y2="40" class="hd-cable"/>`
+        + dBench(76,66,42,5) + dFloor()
+        + dHead(94,45) + dTorso(94,51,94,66,8)
+        + dMove(dLimb('M90 51 L86 36') + dLimb('M98 51 L102 36') + dHand(94,34), 0, 9)
+        + dArrow('M126 38 L126 58','122,54 126,63 130,54')
+        + dCap('Baja al pecho · Codos abajo'));
+
+    case 'caf_cable_row':
+      return dFig(dFrame('M142 26 L142 86')
+        + `<line x1="140" y1="58" x2="110" y2="58" class="hd-cable"/>`
+        + dBench(48,72,48,5) + dFloor()
+        + dHead(60,45) + dTorso(60,51,60,72,8) + dLimb('M60 72 L98 76',5)
+        + dMove(dLimb('M64 55 L100 58') + dHand(104,58), -14, 0)
+        + dCap('Lleva codos atras · Pecho alto'));
+
+    case 'caf_leg_press':
+      return dFig(dFrame('M128 32 L128 76')
+        + dBench(36,68,48,5) + dFloor()
+        + dHead(42,54) + dTorso(48,60,78,68,8) + dCore(64,64,9,4.5,-14)
+        + dMove(dLimb('M78 68 L104 62 L122 58',5) + dJoint(104,62), 8, -2)
+        + dArrow('M98 86 L124 86','118,82 130,86 118,90')
+        + dCap('No bloquees las rodillas'));
+
+    case 'caf_leg_curl':
+      return dFig(dBench(32,62,86,5) + dFloor()
+        + dHead(38,56) + dTorso(46,58,104,58,8)
+        + dSwing(dLimb('M104 58 L132 63',5) + `<rect x="126" y="57" width="10" height="5" rx="2.5" class="hd-block"/>`, -34, '0%', '50%')
+        + dCap('Sube con control · Cadera pegada'));
+
+    case 'caf_hip_abduction':
+      return dFig(dBench(60,72,40,5) + dFloor()
+        + dHead(80,34) + dTorso(80,42,80,70,9)
+        + dMove(dLimb('M74 72 L58 82',6) + `<rect x="50" y="76" width="6" height="12" rx="3" class="hd-block"/>`, -8, 0)
+        + dMove(dLimb('M86 72 L102 82',6) + `<rect x="104" y="76" width="6" height="12" rx="3" class="hd-block"/>`, 8, 0)
+        + dCap('Abre sin inclinar el tronco'));
+
+    case 'caf_preacher_curl':
+      return dFig(dFrame('M94 58 L120 58 L120 86')
+        + dBench(42,74,40,5) + dFloor()
+        + dHead(54,46) + dTorso(54,52,58,74,8)
+        + dMove(dLimb('M58 54 L92 60') + dHand(96,59), 0, -9)
+        + dCap('Codos apoyados · Sin impulso'));
+
+    case 'caf_shoulder_press':
+      return dFig(dBench(58,72,38,5) + dFrame('M52 30 L52 86 M110 30 L110 86') + dFloor()
+        + dHead(80,46) + dTorso(80,52,80,72,9)
+        + dMove(dLimb('M74 54 L62 38') + dLimb('M86 54 L98 38') + dHand(62,36) + dHand(98,36), 0, -7)
+        + dCap('Sube sin arquear la espalda'));
+
     default:
       return `<svg viewBox="0 0 160 100" class="svg-diagram" aria-hidden="true" focusable="false">
         <rect x="14" y="80" width="132" height="5" rx="2.5" class="hd-mat"/>
@@ -3269,8 +3831,8 @@ function viewMainMenu(){
         </div>
         <div class="hero-visual" aria-hidden="true">
           <div class="hero-visual-item">${sectionIllustration('chest')}<span>Pectorales</span></div>
-          <div class="hero-visual-item">${sectionIllustration('abs')}<span>Abdomen</span></div>
-          <div class="hero-visual-item">${sectionIllustration('caf')}<span>Gimnasio CAF</span></div>
+          <div class="hero-visual-item">${sectionIllustration('back')}<span>Espalda</span></div>
+          <div class="hero-visual-item">${sectionIllustration('legs')}<span>Piernas</span></div>
         </div>
       </div>
 
@@ -3292,43 +3854,67 @@ function viewMainMenu(){
       <span class="small muted">En iPhone, abre en Safari y usa Compartir → «Añadir a pantalla de inicio».</span>
     </section>
 
-    <section class="routine-groups" aria-label="Rutinas por ubicación">
-      <div class="routine-group">
-        <div class="routine-group-head">
-          <div class="routine-group-title">
-            <div class="group-badge-svg" aria-hidden="true">${sectionIllustration('chest')}</div>
-            <div>
-              <h2>Rutinas en casa</h2>
-              <span class="small muted">Las rutinas que ya usas · Sin equipo</span>
-            </div>
-          </div>
-        </div>
-        ${['chest','abs'].map(id=>routineHubCard(id)).join('')}
-      </div>
-      <div class="routine-group">
-        <div class="routine-group-head">
-          <div class="routine-group-title">
-            <div class="group-badge-svg" aria-hidden="true">${sectionIllustration('caf')}</div>
-            <div>
-              <h2>Rutinas en el gimnasio de la universidad (CAF)</h2>
-              <span class="small muted">Sala de fuerza y sala funcional</span>
-            </div>
-          </div>
-        </div>
-        ${['caf-chest','caf-abs'].map(id=>routineHubCard(id)).join('')}
+    <section class="card" aria-label="Zonas del cuerpo">
+      <h2>¿Qué entrenas hoy?</h2>
+      <p class="small muted">Cada zona tiene una rutina para casa y otra para el gimnasio de la universidad.</p>
+      <div class="cat-grid">
+        ${CATEGORIES.map(c=>`<button class="cat-tile" data-act="go-category" data-cat="${c.id}">
+          <span class="cat-tile-art" aria-hidden="true">${sectionIllustration(c.icon)}</span>
+          <b>${esc(c.name)}</b>
+          <small class="muted">${(c.availableRoutines||[]).length} rutinas</small>
+        </button>`).join('')}
       </div>
     </section>
+
+    <button class="btn" data-act="nav" data-v="routines">${ic('next')} Ver las ${totalRoutines} rutinas en una lista</button>
 
     ${safetyCard(false)}
   </div>`;
 }
 
+/* ---- Pantalla: todas las rutinas agrupadas por ubicación ---- */
+function viewRoutineIndex(){
+  const ids = Object.keys(ALL_ROUTINES);
+  const home = ids.filter(id=>!id.startsWith('caf-'));
+  const caf  = ids.filter(id=>id.startsWith('caf-'));
+  const group = (title, sub, icon, list)=>`<div class="routine-group">
+    <div class="routine-group-head">
+      <div class="routine-group-title">
+        <div class="group-badge-svg" aria-hidden="true">${sectionIllustration(icon)}</div>
+        <div>
+          <h2>${title}</h2>
+          <span class="small muted">${sub}</span>
+        </div>
+      </div>
+    </div>
+    ${list.map(id=>routineHubCard(id)).join('')}
+  </div>`;
+
+  return `<div class="narrow stack">
+    ${storageBanner()}
+    ${breadcrumbBar('home', 'Volver al menú principal')}
+    <section class="card">
+      <p class="eyebrow">Catálogo completo</p>
+      <h1>Todas las rutinas</h1>
+      <p class="muted">${ids.length} rutinas que cubren pecho, espalda, hombros, brazos, abdomen y piernas, en casa y en el CAF.</p>
+    </section>
+    <section class="routine-groups" aria-label="Rutinas por ubicación">
+      ${group('Rutinas en casa','Sin equipo o con lo que tengas a mano','chest',home)}
+      ${group('Rutinas en el gimnasio (CAF)','Sala de fuerza y sala funcional','caf',caf)}
+    </section>
+    ${safetyCard(false)}
+  </div>`;
+}
+
 function routineHubCard(id){
-  const r=ALL_ROUTINES[id], isCaf=id.startsWith('caf-'), isAbs=id.endsWith('abs');
-  const thumbDiagram = id==='chest' ? 'normal' : id==='abs' ? 'v_ups' : id==='caf-chest' ? 'caf_chest_press' : 'caf_kb_march';
+  const r=ALL_ROUTINES[id], isCaf=id.startsWith('caf-');
+  const cat=CATEGORIES.find(c=>c.id===r.categoryId);
+  /* Miniatura: el primer ejercicio real de la rutina, saltando el calentamiento. */
+  const main=(r.exercises||[]).find(e=>e.category!=='warmup') || (r.exercises||[])[0] || {};
+  const thumbDiagram = main.diagram || main.id || 'normal';
   return `<button class="card routine-link" data-act="open-routine-detail" data-r="${id}">
     <div class="row between">
-      <span class="badge-tag ${isAbs?'abs':'chest'}">${isAbs?'Abdomen':'Pecho'}${isCaf?' · CAF':' · Casa'}</span>
+      <span class="badge-tag ${isCaf?'abs':'chest'}">${esc(cat?cat.short:r.categoryName)}${isCaf?' · CAF':' · Casa'}</span>
       <span class="small muted">${r.exercisesCount} ejercicios</span>
     </div>
     <div class="routine-card-top">
@@ -3355,7 +3941,7 @@ function viewCategory(catId){
 
     <section class="card hero ${catId==='abs'?'abs-theme':''}">
       <div class="row" style="gap:0.85rem">
-        <div class="group-badge-svg" style="width:clamp(3.2rem, 8vw, 3.8rem);height:clamp(3.2rem, 8vw, 3.8rem)">${sectionIllustration(catId==='abs'?'abs':'chest')}</div>
+        <div class="group-badge-svg" style="width:clamp(3.2rem, 8vw, 3.8rem);height:clamp(3.2rem, 8vw, 3.8rem)">${sectionIllustration(cat.icon)}</div>
         <div class="grow">
           <p class="eyebrow">Categoría muscular</p>
           <h1>${esc(cat.name)}</h1>
@@ -3419,7 +4005,7 @@ function viewRoutineDetail(rotId){
     <section class="card hero ${isAbs?'abs-theme':''}">
       <div class="row between">
         <p class="eyebrow">${esc(rMeta.categoryName)} · ${esc(rMeta.name)}</p>
-        <div class="group-badge-svg" aria-hidden="true">${sectionIllustration(isCaf?'caf':(isAbs?'abs':'chest'))}</div>
+        <div class="group-badge-svg" aria-hidden="true">${sectionIllustration(isCaf?'caf':((CATEGORIES.find(c=>c.id===rMeta.categoryId)||{}).icon||'chest'))}</div>
       </div>
       <h1>${esc(rMeta.title)}</h1>
       <p class="muted">${esc(rMeta.desc)}</p>
@@ -3439,9 +4025,9 @@ function viewRoutineDetail(rotId){
           <button class="btn btn-primary btn-xl" data-act="resume-session">${ic('play')} Continuar entrenamiento</button>
         </div>
       ` : `
-        ${!isAbs ? `
+        ${rMeta.warmup ? `
           <button class="btn btn-primary btn-xl" data-act="start-routine" data-r="${rotId}" data-warm="true" style="margin-top:0.35rem">${ic('play')} Comenzar con calentamiento</button>
-          <button class="btn" data-act="start-routine" data-r="${rotId}">Ir directo a la rutina de pecho</button>
+          <button class="btn" data-act="start-routine" data-r="${rotId}">Ir directo a la rutina</button>
         ` : `
           <button class="btn btn-primary btn-xl" data-act="start-routine" data-r="${rotId}" style="margin-top:0.35rem">${ic('play')} Comenzar entrenamiento</button>
         `}
@@ -3783,8 +4369,10 @@ function viewSummary(){
   const dur=Math.round(s.activeMs/1000), prev=prevRecord(s);
   const pct = t.setsPlanned ? Math.round(t.setsDone / t.setsPlanned * 100) : 100;
   const isAbs = s.routineId.endsWith('abs');
-  const catTarget = isAbs ? 'cat-abs' : 'cat-chest';
-  const catName = isAbs ? 'Abdominales' : 'Pectorales';
+  const sMeta = ALL_ROUTINES[s.routineId] || {};
+  const sCat = CATEGORIES.find(c=>c.id===sMeta.categoryId);
+  const catTarget = sCat ? 'cat-'+sCat.id : 'home';
+  const catName = sCat ? sCat.name : 'las rutinas';
 
   const rows=s.logs.map((l,i)=>{
     const item=rot[i], v=exView(s.routineId, i), ok=l.every(x=>x.status==='done');
@@ -3915,10 +4503,10 @@ function viewProgress(){
       <label class="fld grow" for="hisFilter"><span>Filtrar por rutina</span>
         <select id="hisFilter" data-field="hisFilter">
           <option value="all" ${filter==='all'?'selected':''}>Todas las rutinas (${history.length})</option>
-          <option value="abs" ${filter==='abs'?'selected':''}>Abdomen en casa (${history.filter(h=>h.routineId==='abs').length})</option>
-          <option value="chest" ${filter==='chest'?'selected':''}>Pecho en casa (${history.filter(h=>h.routineId==='chest').length})</option>
-          <option value="caf-abs" ${filter==='caf-abs'?'selected':''}>Abdomen en CAF (${history.filter(h=>h.routineId==='caf-abs').length})</option>
-          <option value="caf-chest" ${filter==='caf-chest'?'selected':''}>Pecho en CAF (${history.filter(h=>h.routineId==='caf-chest').length})</option>
+          ${Object.keys(ALL_ROUTINES).map(id=>{
+            const n=history.filter(h=>h.routineId===id).length;
+            return `<option value="${id}" ${filter===id?'selected':''}>${esc(ALL_ROUTINES[id].name)} (${n})</option>`;
+          }).join('')}
         </select>
       </label>
       <label class="fld grow" for="metric"><span>Métrica en gráfica</span>
@@ -4006,32 +4594,22 @@ function viewSettings(){
   </section>
 
   <section class="card">
-    <h2>Rutina de Abdomen (${routineAbs.length} ejercicios)</h2>
-    <p class="small muted">Personaliza las series, duraciones y descansos de la rutina «Abdomen en casa».</p>
-    ${routineAbs.map((e,i)=>`<div class="stack" style="gap:0.5rem">
-      <div class="ex-head"><span class="badge sm">${i+1}</span><b>${esc(ABS_ROUTINE[i].name)}</b></div>
-      ${exerciseForm('abs', i)}
-    </div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">')}
-    <button class="btn btn-danger" data-act="reset-abs-routine">${ic('restart')} Restaurar rutina de abdomen original</button>
+    <h2>Personalizar las rutinas</h2>
+    <p class="small muted">Abre una rutina para ajustar sus series, repeticiones, duraciones y descansos. Los cambios se guardan solos.</p>
+    ${Object.keys(ROUTINE_DEFS).map(id=>{
+      const d=ROUTINE_DEFS[id], r=routineFor(id), meta=ALL_ROUTINES[id];
+      if(!meta) return '';
+      return `<details class="h-item">
+        <summary class="h-sum">
+          <span class="grow"><b>${esc(meta.name)}</b><small class="muted"> · ${r.length} ejercicios</small></span>
+        </summary>
+        <div class="h-body stack">
+          ${r.map((e,i)=>`<div class="stack" style="gap:0.5rem"><div class="ex-head"><span class="badge sm">${i+1}</span><b>${esc(d[i].name)}</b></div>${exerciseForm(id,i)}</div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">')}
+          <button class="btn btn-danger" data-act="reset-routine" data-r="${id}">${ic('restart')} Restaurar «${esc(meta.name)}» original</button>
+        </div>
+      </details>`;
+    }).join('')}
   </section>
-
-  <section class="card">
-    <h2>Rutina de Pecho (5 ejercicios)</h2>
-    <p class="small muted">Personaliza las series y repeticiones de «Pecho en casa».</p>
-    ${routineChest.map((e,i)=>`<div class="stack" style="gap:0.5rem">
-      <div class="ex-head"><span class="badge sm">${i+1}</span><b>${esc(CHEST_ROUTINE[i].name)}</b></div>
-      ${exerciseForm('chest', i)}
-    </div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">')}
-    <button class="btn btn-danger" data-act="reset-chest-routine">${ic('restart')} Restaurar rutina de pecho original</button>
-  </section>
-
-  ${['caf-chest','caf-abs'].map(id=>{
-    const d=ROUTINE_DEFS[id],r=routineFor(id),label=ALL_ROUTINES[id].name;
-    return `<section class="card"><h2>${esc(label)} (${r.length} ejercicios)</h2>
-      <p class="small muted">Personaliza series, repeticiones, duración y descansos.</p>
-      ${r.map((e,i)=>`<div class="stack" style="gap:0.5rem"><div class="ex-head"><span class="badge sm">${i+1}</span><b>${esc(d[i].name)}</b></div>${exerciseForm(id,i)}</div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">')}
-    </section>`;
-  }).join('')}
 
   <section class="card">
     <h3>Atajos de teclado en computador</h3>
@@ -4068,10 +4646,11 @@ function updateBrand(){
 
   if(ui.view==='home'){
     sub.textContent = 'Tu guía de entrenamiento';
-  } else if(ui.view==='cat-chest'){
-    sub.textContent = 'Categoría: Pectorales';
-  } else if(ui.view==='cat-abs'){
-    sub.textContent = 'Categoría: Abdominales';
+  } else if(ui.view==='routines'){
+    sub.textContent = 'Todas las rutinas';
+  } else if(String(ui.view).startsWith('cat-')){
+    const cat = CATEGORIES.find(c=>c.id===String(ui.view).slice(4));
+    sub.textContent = 'Categoría: ' + (cat ? cat.name : 'Rutinas');
   } else if(ui.view==='routine-detail'){
     sub.textContent = ALL_ROUTINES[ui.activeRoutineId]?.name || 'Rutina';
   } else if(ui.view==='progress'){
@@ -4109,10 +4688,11 @@ function render(){
     html=viewProgress(); vk='progress';
   } else if(ui.view==='settings'){
     html=viewSettings(); vk='settings';
-  } else if(ui.view==='cat-chest'){
-    html=viewCategory('chest'); vk='cat-chest';
-  } else if(ui.view==='cat-abs'){
-    html=viewCategory('abs'); vk='cat-abs';
+  } else if(ui.view==='routines'){
+    html=viewRoutineIndex(); vk='routines';
+  } else if(String(ui.view).startsWith('cat-')){
+    const cid=String(ui.view).slice(4);
+    html=viewCategory(cid); vk='cat-'+cid;
   } else if(ui.view==='routine-detail'){
     html=viewRoutineDetail(ui.activeRoutineId); vk='routine-detail-'+ui.activeRoutineId;
   } else if(ui.view==='home'){
@@ -4145,10 +4725,9 @@ function render(){
   $$('.tab').forEach(t=>{
     const v=t.dataset.v;
     let isCur = false;
-    const detailIsAbs = String(ui.activeRoutineId||'').endsWith('abs');
+    const inCatalog = ui.view==='routines' || String(ui.view).startsWith('cat-') || ui.view==='routine-detail';
     if(v==='home' && ui.view==='home') isCur = true;
-    else if(v==='cat-chest' && (ui.view==='cat-chest' || (ui.view==='routine-detail' && !detailIsAbs))) isCur = true;
-    else if(v==='cat-abs' && (ui.view==='cat-abs' || (ui.view==='routine-detail' && detailIsAbs))) isCur = true;
+    else if(v==='routines' && inCatalog) isCur = true;
     else if(v==='progress' && ui.view==='progress') isCur = true;
     else if(v==='settings' && ui.view==='settings') isCur = true;
 
@@ -4172,14 +4751,12 @@ const A = {
     if(!await exitSummaryIfActive()) return;
     if(v==='home'){
       ui.view = 'home';
-    } else if(v==='cat-chest'){
-      ui.view = 'cat-chest';
-      ui.activeCategory = 'chest';
-      ui.activeRoutineId = 'chest';
-    } else if(v==='cat-abs'){
-      ui.view = 'cat-abs';
-      ui.activeCategory = 'abs';
-      ui.activeRoutineId = 'abs';
+    } else if(v==='routines'){
+      ui.view = 'routines';
+    } else if(String(v).startsWith('cat-')){
+      const cat = CATEGORIES.find(c=>c.id===String(v).slice(4));
+      ui.view = cat ? 'cat-'+cat.id : 'routines';
+      if(cat){ ui.activeCategory = cat.id; ui.activeRoutineId = (cat.availableRoutines||[])[0] || ui.activeRoutineId; }
     } else if(v==='progress'||v==='settings'){
       ui.view = v;
     } else if(v==='routine-detail'){
@@ -4202,10 +4779,11 @@ const A = {
   },
   async 'go-category'(el){
     if(!await exitSummaryIfActive()) return;
-    const cat = el.dataset.cat || 'cat-abs';
-    ui.view = cat;
-    if(cat==='cat-chest'||cat==='chest'){ ui.activeCategory='chest'; ui.activeRoutineId='chest'; }
-    else if(cat==='cat-abs'||cat==='abs'){ ui.activeCategory='abs'; ui.activeRoutineId='abs'; }
+    /* Acepta tanto «abs» como «cat-abs» según desde dónde se llame. */
+    const id = String(el.dataset.cat || 'abs').replace(/^cat-/,'');
+    const cat = CATEGORIES.find(c=>c.id===id);
+    ui.view = cat ? 'cat-'+cat.id : 'routines';
+    if(cat){ ui.activeCategory = cat.id; ui.activeRoutineId = (cat.availableRoutines||[])[0] || ui.activeRoutineId; }
     render();
   },
   async 'open-routine-detail'(el){
@@ -4333,18 +4911,13 @@ const A = {
       history=[]; saveHistory(); render(); toast('Historial borrado');
     }
   },
-  async 'reset-abs-routine'(){
-    if(await ask({title:'¿Restaurar rutina de abdomen original?',message:'Las series, duraciones y descansos volverán a los valores iniciales.',confirm:'Restaurar',danger:true})){
-      cfgAbs.routine={}; routineAbs=buildRoutine(ABS_ROUTINE, cfgAbs); saveCfg();
-      if(session&&session.routineId==='abs'){ reconcile(session); saveSession(); }
-      render(); toast('Rutina de abdomen restaurada');
-    }
-  },
-  async 'reset-chest-routine'(){
-    if(await ask({title:'¿Restaurar rutina de pecho original?',message:'Las series y repeticiones volverán a los valores iniciales.',confirm:'Restaurar',danger:true})){
-      cfgChest.routine={}; routineChest=buildRoutine(CHEST_ROUTINE, cfgChest); saveCfg();
-      if(session&&session.routineId==='chest'){ reconcile(session); saveSession(); }
-      render(); toast('Rutina de pecho restaurada');
+  async 'reset-routine'(el){
+    const id=el.dataset.r, meta=ALL_ROUTINES[id];
+    if(!meta||!cfgs[id]) return;
+    if(await ask({title:`¿Restaurar «${meta.name}»?`,message:'Las series, repeticiones, duraciones y descansos volverán a los valores iniciales.',confirm:'Restaurar',danger:true})){
+      cfgs[id].routine={}; rebuildRoutine(id); saveCfg();
+      if(session&&session.routineId===id){ reconcile(session); saveSession(); }
+      render(); toast(`«${meta.name}» restaurada`);
     }
   },
   'test-alert'(){ ensureAudio(); alertEnd(); toast('Probando aviso sonoro y vibración'); },
@@ -4390,8 +4963,7 @@ document.addEventListener('change',ev=>{
   if(t.matches('[data-setting]')){
     const k=t.dataset.setting;
     settings[k]=t.checked;
-    cfgChest.settings[k]=t.checked;
-    cfgAbs.settings[k]=t.checked;
+    Object.keys(cfgs).forEach(id=>{ cfgs[id].settings[k]=t.checked; });
     saveCfg();
     if(k==='sound'&&t.checked){ ensureAudio(); beep(880,.12,0); }
     if(k==='vibrate'&&t.checked) vibrate(60);
