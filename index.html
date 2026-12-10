@@ -1939,7 +1939,7 @@ const CAF_SHOULDERS_ROUTINE = [
   {id:'caf_shoulder_press',short:'Press de hombros',name:'Press de hombros neutro',machine:'Press de hombros',type:'reps',sets:3,repMin:8,repMax:12,defaultReps:10,rest:120,restHint:'120 s',
     tip:'Press de hombros documentado en la sala de fuerza, con agarre neutro (palmas enfrentadas), que es el más amable con el manguito rotador. Sube sin arquear la espalda y no bajes más allá de la altura de las orejas.',
     breath:'Exhala al empujar hacia arriba, inhala al bajar.',prep:'Empieza con carga baja. Ante cualquier pinchazo en el hombro, detén la serie: este es el ejercicio de más riesgo de la app para ti.',diagram:'caf_shoulder_press'},
-  {id:'caf_sh_lateral',short:'Elevación lateral',name:'Elevación lateral',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:60,restHint:'60 s',
+  {id:'caf_sh_lateral',short:'Elevación lateral',name:'Elevación lateral',equipment:'Mancuernas ligeras (opcional)',type:'reps',sets:3,repMin:12,repMax:15,defaultReps:12,rest:60,restHint:'60 s',
     tip:'Con mancuernas ligeras o sin carga, sube por los lados solo hasta la altura del hombro y baja despacio. Por encima de esa altura aumenta el pinzamiento.',
     breath:'Exhala al subir, inhala al bajar.',prep:'Si no hay mancuernas disponibles, hazlo sin carga alargando la bajada.',diagram:'fig_lateral_raise'},
   {id:'caf_sh_stretch',short:'Estiramiento cruzado',name:'Estiramiento cruzado posterior',type:'time',category:'cooldown',duration:30,sets:1,rest:15,restHint:'15 s',
@@ -2172,7 +2172,10 @@ const DEFAULT_SETTINGS = {
 const KEY_CFG = 'pectoral.cfg.v1', KEY_CFG_ABS = 'abdomen.cfg.v1';
 const KEY_HIS = 'pectoral.history.v1';
 const KEY_SES = 'entrenador.session.v1';
-const GAP_MAX = 20 * 60 * 1000;
+/* Hueco máximo que se da por entrenado. Es solo una red de seguridad por si
+   el sistema congela la página: el cronómetro ya se detiene al ocultarse la
+   app o al salir de las pantallas de entrenamiento. */
+const GAP_MAX = 2 * 60 * 1000;
 const TEMPO_DOWN = 3000, TEMPO_UP = 2000, TEMPO_LEAD = 2000;
 const CIRC = 2 * Math.PI * 54;
 
@@ -2328,33 +2331,60 @@ function rebuildRoutine(id){
 const saveHistory = ()=>store.set(KEY_HIS, history);
 function saveSession(){ ui.lastSave=Date.now(); store.set(KEY_SES, session); }
 
+/* Ejercicios con carga: los que usan una máquina o un implemento y se miden
+   en repeticiones. Sin esto no hay forma de ver progreso en el CAF, donde
+   hacer 10 repeticiones con 20 kg y con 40 kg se registraba igual. */
+function usesLoad(e){ return !!(e && (e.machine || e.equipment) && e.type === 'reps'); }
+
+/* Carga en kg: admite medios kilos y coma decimal. */
+function parseLoad(v){
+  if(v===null||v===undefined||v==='') return null;
+  const n = typeof v==='number' ? v : parseFloat(String(v).replace(',','.'));
+  if(!Number.isFinite(n) || n<=0 || n>500) return null;
+  return Math.round(n*10)/10;
+}
+
+/* 1RM estimado por la fórmula de Epley, fiable hasta unas 12 repeticiones. */
+function epley(load, reps){
+  if(!Number.isFinite(load) || !Number.isFinite(reps) || load<=0 || reps<=0) return 0;
+  return load * (1 + reps/30);
+}
+
 /* Serie individual */
 function cleanEntry(x){
   const o=x&&typeof x==='object'?x:{};
   const st=['pending','done','skipped'].includes(o.status)?o.status:'pending';
   if(st==='done'){
     const n=(o.reps===null||o.reps===undefined)?NaN:Number(o.reps);
-    if(!Number.isFinite(n)||n<1) return {status:'pending',reps:null,rpe:null,sub:false};
+    if(!Number.isFinite(n)||n<1) return {status:'pending',reps:null,rpe:null,load:null,sub:false};
     let rpe=null; if(o.rpe!==null&&o.rpe!==undefined){ const r=Number(o.rpe); if(Number.isFinite(r)&&r>=1&&r<=10) rpe=Math.round(r); }
-    return {status:'done',reps:clamp(Math.round(n),1,999),rpe,sub:!!o.sub};
+    return {status:'done',reps:clamp(Math.round(n),1,999),rpe,load:parseLoad(o.load),sub:!!o.sub};
   }
-  return {status:st,reps:null,rpe:null,sub:!!o.sub};
+  return {status:st,reps:null,rpe:null,load:null,sub:!!o.sub};
 }
 
 function totalsOf(list){
   let setsDone=0, setsSkipped=0, setsPlanned=0, reps=0, timeSec=0, exDone=0, rpeSum=0, rpeN=0;
+  let volume=0, maxLoad=0, bestE1rm=0, loadSets=0;
   list.forEach(x=>{
     let all=x.sets.length>0;
+    const timed = x.type==='time'||x.type==='time_sides';
     x.sets.forEach(st=>{
       setsPlanned++;
       if(st.status==='done'){
         setsDone++;
-        if(x.type==='time'||x.type==='time_sides'){
+        if(timed){
           timeSec += st.reps || x.duration || 0;
         } else {
           reps += st.reps || 0;
         }
         if(st.rpe){ rpeSum+=st.rpe; rpeN++; }
+        if(!timed && Number.isFinite(st.load) && st.load>0){
+          loadSets++;
+          maxLoad = Math.max(maxLoad, st.load);
+          volume += st.load * (st.reps||0);
+          bestE1rm = Math.max(bestE1rm, epley(st.load, st.reps||0));
+        }
       } else {
         all=false;
         if(st.status==='skipped') setsSkipped++;
@@ -2366,7 +2396,11 @@ function totalsOf(list){
     setsDone, setsSkipped, setsPlanned, reps, timeSec,
     exercisesDone: exDone,
     exercisesTotal: list.length,
-    avgRpe: rpeN ? round1(rpeSum/rpeN) : null
+    avgRpe: rpeN ? round1(rpeSum/rpeN) : null,
+    loadSets,
+    volume: Math.round(volume),
+    maxLoad: maxLoad || null,
+    e1rm: bestE1rm ? round1(bestE1rm) : null
   };
 }
 
@@ -2390,6 +2424,7 @@ function sanitizeRecord(r){
         repMax: toInt(x.repMax,1),
         duration: toInt(x.duration,0),
         rest: clamp(toInt(x.rest,0),0,600),
+        load: !!x.load || sets.some(st=>Number.isFinite(st.load)),
         sets
       };
     }).filter(Boolean);
@@ -2460,18 +2495,27 @@ function sanitizeSession(raw){
     }
     const wt=raw.workTimer;
     if(wt&&Number.isFinite(wt.total)){
+      const total=Math.max(1000,numOr(wt.total,1000));
+      /* Un temporizador que quedó corriendo se restaura EN PAUSA con el
+         tiempo que le quedaba. Su endAt es de la visita anterior: al
+         reabrir la app ya estaba vencido y el tick daba la serie por
+         terminada sola, sin que hubieras hecho el ejercicio. */
+      let remaining=Math.max(0,numOr(wt.remaining,total));
+      if(wt.running && !wt.paused && Number.isFinite(wt.endAt)){
+        remaining=clamp(wt.endAt-Date.now(),0,total);
+      }
       s.workTimer = {
-        endAt: wt.endAt,
-        total: Math.max(1000,numOr(wt.total,1000)),
-        paused: !!wt.paused,
-        remaining: Math.max(0,numOr(wt.remaining,0)),
+        endAt: null,
+        total,
+        paused: true,
+        remaining,
         running: !!wt.running,
-        lastBeep: wt.lastBeep || 0
+        lastBeep: 0
       };
     }
     const d=raw.draft;
     if(d&&typeof d==='object'&&s.logs[toInt(d.ex,-1)]&&s.logs[d.ex][toInt(d.set,-1)]){
-      s.draft={ex:d.ex,set:d.set,reps:(typeof d.reps==='number'||typeof d.reps==='string')?d.reps:'',rpe:Number.isFinite(d.rpe)?clamp(Math.round(d.rpe),1,10):null};
+      s.draft={ex:d.ex,set:d.set,reps:(typeof d.reps==='number'||typeof d.reps==='string')?d.reps:'',rpe:Number.isFinite(d.rpe)?clamp(Math.round(d.rpe),1,10):null,load:parseLoad(d.load)};
     }
     return s;
   }catch(e){ return null; }
@@ -2534,20 +2578,52 @@ function exerciseEquipmentLabel(ex){
   return '';
 }
 
+/* El cronómetro solo cuenta entrenamiento de verdad: con la app a la vista y
+   en una pantalla de la sesión (calentamiento, trabajo o descanso). Antes
+   sumaba cualquier rato con la sesión abierta —mirando el historial o los
+   ajustes, o con el móvil bloqueado, hasta 20 minutos de un tirón— y el
+   «tiempo total» del resumen salía muy por encima de lo entrenado. */
+const TRAINING_VIEWS = {warmup:1, work:1, rest:1};
+function isTraining(){
+  if(!session || session.phase==='summary') return false;
+  if(document.hidden) return false;
+  return !!TRAINING_VIEWS[ui.viewKey];
+}
 function touch(){
   if(!session||session.phase==='summary') return;
   const now=Date.now(), d=now-session.lastTouch;
-  if(d>0&&d<=GAP_MAX) session.activeMs+=d;
+  if(isTraining() && d>0 && d<=GAP_MAX) session.activeMs+=d;
   session.lastTouch=now;
+}
+
+/* Carga sugerida para la serie: la de la serie anterior de este ejercicio en
+   la sesión y, si no hay, la de la última sesión guardada de la misma rutina.
+   Así no hay que teclear los kilos en cada serie. */
+function suggestLoad(s, ex, set){
+  const l=s.logs[ex];
+  for(let k=set-1;k>=0;k--){
+    if(l[k].status==='done' && Number.isFinite(l[k].load)) return l[k].load;
+  }
+  const def=routineFor(s.routineId)[ex];
+  if(!def) return null;
+  for(const h of history){
+    if(h.routineId!==s.routineId) continue;
+    const he=(h.exercises||[]).find(e=>e.id===def.id);
+    if(!he) continue;
+    const done=(he.sets||[]).filter(x=>x.status==='done' && Number.isFinite(x.load));
+    if(done.length) return done[done.length-1].load;
+  }
+  return null;
 }
 
 function getDraft(){
   const s=session, rot=activeRoutine(), {ex,set}=s.cur, entry=s.logs[ex][set];
   if(!s.draft||s.draft.ex!==ex||s.draft.set!==set){
-    let reps, rpe=null;
+    let reps, rpe=null, load=null;
     if(entry.status==='done'){
-      reps=entry.reps; rpe=entry.rpe;
+      reps=entry.reps; rpe=entry.rpe; load=entry.load;
     } else {
+      load = usesLoad(rot[ex]) ? suggestLoad(s, ex, set) : null;
       const prev=[...s.logs[ex]].reverse().find(x=>x.status==='done'&&x.reps!=null);
       if(prev){
         reps=prev.reps;
@@ -2556,7 +2632,7 @@ function getDraft(){
         reps = item.defaultReps || (item.repMin ? Math.round((item.repMin+item.repMax)/2) : 10);
       }
     }
-    s.draft={ex,set,reps,rpe};
+    s.draft={ex,set,reps,rpe,load};
   }
   return s.draft;
 }
@@ -2645,6 +2721,12 @@ function ask(o){
    ===================================================================== */
 let tickHandle=null;
 function startTicker(){ if(tickHandle) clearInterval(tickHandle); tickHandle=setInterval(tick,250); }
+
+/* Al volver a la app, el intervalo trae un hueco enorme (el móvil lo frena
+   mientras está en segundo plano). Se descarta ese hueco en vez de sumarlo. */
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden && session) session.lastTouch=Date.now();
+});
 
 function warmSteps(){ return (settings.cuff || (session&&session.routineId==='caf-chest'))?WARMUP_CUFF:WARMUP_BASE; }
 function warmTotalMs(){ return warmSteps().reduce((a,x)=>a+x.sec,0)*1000; }
@@ -2742,6 +2824,7 @@ function completeTimedSet(early){
   touch();
   entry.status='done';
   entry.reps=e.duration || 30;
+  entry.load=null;
   entry.sub=(rot===routines.chest&&e.id==='pies'&&settings.subPies) ||
             (rot===routines.abs&&e.id==='jumping_jacks'&&settings.absAltJacks) ||
             (rot===routines.abs&&e.id==='v_ups'&&settings.absAltVUps);
@@ -2809,7 +2892,7 @@ function tick(){
     }
 
     // Temporizador de ejercicio
-    if(!session.rest && session.workTimer && session.workTimer.running && !session.workTimer.paused){
+    if(!session.rest && session.workTimer && session.workTimer.running && !session.workTimer.paused && Number.isFinite(session.workTimer.endAt)){
       const wt=session.workTimer;
       const left=Math.max(0, wt.endAt - now);
       wt.remaining=left;
@@ -2933,11 +3016,13 @@ function completeSet(){
     if(inp) inp.focus();
     return;
   }
+  const loadInp=$('#loadInput'); if(loadInp) d.load=parseLoad(loadInp.value);
   touch();
   const wasDone=entry.status==='done';
   entry.status='done';
   entry.reps=reps;
   entry.rpe=d.rpe||null;
+  entry.load=usesLoad(e)?(d.load||null):null;
   entry.sub=(rot===routines.chest&&e.id==='pies'&&settings.subPies) ||
             (rot===routines.abs&&e.id==='v_ups'&&settings.absAltVUps) ||
             (rot===routines.abs&&e.id==='lying_leg_raises'&&settings.absAltLegRaises);
@@ -2965,7 +3050,7 @@ async function skipSet(){
   const ok=await ask({title:'¿Saltar esta serie?',message:'Se marcará como omitida y podrás volver a ella después.',confirm:'Saltar serie',danger:true});
   if(!ok||!session) return;
   touch();
-  entry.status='skipped'; entry.reps=null; entry.rpe=null; s.draft=null; s.workTimer=null; stopTempo();
+  entry.status='skipped'; entry.reps=null; entry.rpe=null; entry.load=null; s.draft=null; s.workTimer=null; stopTempo();
   const next=findNext(s,ex,set);
   if(!next){ finishSession(false); return; }
   s.cur=next; saveSession(); render();
@@ -2995,6 +3080,19 @@ function stepReps(delta){
   const cur=t.live?t.entry.reps:parseReps(t.draft.reps);
   const n=clamp((cur||0)+delta,1,200);
   if(t.live) t.entry.reps=n; else t.draft.reps=n;
+  saveSession(); render();
+}
+function setLoad(val){
+  const t=editTarget();
+  const n=parseLoad(val);
+  if(t.live){ t.entry.load=n; saveSession(); return true; }
+  t.draft.load=n; return true;
+}
+function stepLoad(delta){
+  const t=editTarget();
+  const cur=t.live?t.entry.load:t.draft.load;
+  const n=parseLoad(Math.max(0,(Number(cur)||0)+delta));
+  if(t.live) t.entry.load=n; else t.draft.load=n;
   saveSession(); render();
 }
 function tempoToggle(){
@@ -3043,7 +3141,8 @@ function buildRecord(s){
       repMax: item.repMax,
       duration: item.duration,
       rest: item.rest,
-      sets: l.map(x=>({status:x.status,reps:x.reps,rpe:x.rpe,sub:!!x.sub}))
+      load: usesLoad(item),
+      sets: l.map(x=>({status:x.status,reps:x.reps,rpe:x.rpe,load:x.load??null,sub:!!x.sub}))
     };
   });
   return {
@@ -3100,14 +3199,14 @@ async function exitSummaryIfActive(){
 }
 
 function exportData(){
-  const payload={app:'entrenador',version:4,exportedAt:new Date().toISOString(),history,config:{...cfgs}};
+  const payload={app:'entrenador',version:5,exportedAt:new Date().toISOString(),history,config:{...cfgs}};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download='entrenador-datos-'+dateStamp()+'.json'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000); toast('Archivo exportado correctamente');
 }
 async function copyJson(){
-  const txt=JSON.stringify({app:'entrenador',version:4,exportedAt:new Date().toISOString(),history,config:{...cfgs}});
+  const txt=JSON.stringify({app:'entrenador',version:5,exportedAt:new Date().toISOString(),history,config:{...cfgs}});
   try{ await navigator.clipboard.writeText(txt); toast('JSON copiado al portapapeles'); }catch(e){ toast('Tu navegador no permite copiar; usa «Exportar»'); }
 }
 async function importData(data){
@@ -4147,9 +4246,43 @@ function overviewCard(interactive){
   }).join('')}</ol></section>`;
 }
 
+/* Mejor carga de este ejercicio en la última sesión registrada de la rutina.
+   Es la referencia para decidir si toca subir peso. */
+function prevSessionLoad(routineId, exId){
+  for(const h of history){
+    if(h.routineId!==routineId) continue;
+    const he=(h.exercises||[]).find(x=>x.id===exId);
+    if(!he) continue;
+    const loads=(he.sets||[]).filter(x=>x.status==='done'&&Number.isFinite(x.load)).map(x=>x.load);
+    if(loads.length) return {max:Math.max.apply(null,loads), when:h.startedAt};
+  }
+  return null;
+}
+
 function editorHTML(){
   const t=editTarget();
+  const s=session, rot=activeRoutine();
+  const exIdx = t.live ? s.rest.ex : t.draft.ex;
+  const e = rot[exIdx];
   const reps=t.live?t.entry.reps:t.draft.reps, rpe=t.live?t.entry.rpe:t.draft.rpe;
+  const load=t.live?t.entry.load:t.draft.load;
+
+  let loadBlock='';
+  if(usesLoad(e)){
+    const prev=prevSessionLoad(s.routineId, e.id);
+    const hint = prev
+      ? `La última vez (${esc(fmtDate(prev.when))}) tu mejor serie fue de <b>${prev.max} kg</b>.`
+      : 'Primera vez con este ejercicio: anota los kilos para poder comparar la próxima.';
+    loadBlock = `
+    <label class="lbl" for="loadInput">Carga (kg)</label>
+    <div class="stepper">
+      <button class="btn" data-act="load-dec" aria-label="Dos kilos y medio menos">${ic('minus')}</button>
+      <input id="loadInput" data-field="load" type="number" inputmode="decimal" min="0" max="500" step="2.5" placeholder="—" value="${esc(load===null||load===undefined?'':load)}">
+      <button class="btn" data-act="load-inc" aria-label="Dos kilos y medio más">${ic('plus')}</button>
+    </div>
+    <p class="small muted">${hint} Se arrastra de una serie a otra: cámbiala solo si mueves el pasador.</p>`;
+  }
+
   return `<div class="editor">
     <label class="lbl" for="repsInput">${t.live?'Repeticiones de la serie que acabas de hacer':'Repeticiones realizadas'}</label>
     <div class="stepper">
@@ -4158,6 +4291,7 @@ function editorHTML(){
       <button class="btn" data-act="reps-inc" aria-label="Una repetición más">${ic('plus')}</button>
     </div>
     <p class="err" id="repsErr" hidden></p>
+    ${loadBlock}
     <div class="lbl" id="rpeLbl">Esfuerzo percibido (1–10, opcional)</div>
     <div class="rpe" role="group" aria-labelledby="rpeLbl">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="rpe-chip ${rpe===n?'on':''}" data-act="rpe" data-v="${n}" aria-pressed="${rpe===n}">${n}</button>`).join('')}</div>
     <p class="hint">7–8 ≈ 2–3 repeticiones en reserva · 9 ≈ 1 en reserva · 10 = al límite. No necesitas llegar al fallo muscular.</p></div>`;
@@ -4287,7 +4421,7 @@ function viewWork(){
           <button class="btn" data-act="next-ex" ${ex===rot.length-1?'disabled':''}>Siguiente ${ic('next')}</button>
         </div>
         ${isDone?'':`<button class="btn btn-ghost" data-act="skip-set">${ic('skip')} Saltar serie</button>`}
-        <button class="btn btn-ghost" data-act="cancel-session">${ic('trash')} Terminar sin guardar</button>
+        <button class="btn" data-act="finish-now">${ic('flag')} Terminar rutina y ver resumen</button>
       </div>
     </section>
 
@@ -4297,7 +4431,6 @@ function viewWork(){
     ${overviewCard(true)}
     <details class="card"><summary>Opciones de la sesión</summary><div class="stack">
       <button class="btn" data-act="adjust-ex">${ic('sliders')} Ajustar este ejercicio</button>
-      <button class="btn" data-act="finish-now">${ic('flag')} Finalizar sesión ahora</button>
       <button class="btn btn-danger" data-act="restart">${ic('restart')} Reiniciar sesión desde cero</button>
       <button class="btn btn-danger" data-act="cancel-session">${ic('trash')} Terminar sin guardar</button>
     </div></details>
@@ -4336,7 +4469,7 @@ function viewRest(){
         <button class="btn" data-act="rest-add" aria-label="Añadir 15 segundos">+15 s</button>
       </div>
       <button class="btn btn-xl" data-act="rest-skip">Omitir descanso y continuar ${ic('next')}</button>
-      <button class="btn btn-ghost" data-act="cancel-session">${ic('trash')} Terminar sin guardar</button>
+      <button class="btn" data-act="finish-now">${ic('flag')} Terminar rutina y ver resumen</button>
     </section>
 
     <section class="card">
@@ -4378,7 +4511,8 @@ function viewSummary(){
     const item=rot[i], v=exView(s.routineId, i), ok=l.every(x=>x.status==='done');
     const txt=l.map(x=>{
       if(x.status==='done'){
-        return (item.type==='time'||item.type==='time_sides') ? `${x.reps||item.duration}s` : `${x.reps} reps`;
+        if(item.type==='time'||item.type==='time_sides') return `${x.reps||item.duration}s`;
+        return Number.isFinite(x.load) ? `${x.reps}×${x.load} kg` : `${x.reps} reps`;
       }
       return x.status==='skipped' ? 'omitida' : '—';
     }).join(' · ');
@@ -4389,10 +4523,12 @@ function viewSummary(){
     </li>`;
   }).join('');
 
-  const cmp=prev?`<section class="card"><h3>Comparación con tu última sesión de ${isAbs?'abdomen':'pecho'}</h3><p class="small muted">${esc(fmtDate(prev.startedAt))}</p>
+  const cmp=prev?`<section class="card"><h3>Comparación con tu última sesión de ${esc(s.routineName)}</h3><p class="small muted">${esc(fmtDate(prev.startedAt))}</p>
     <table class="tbl"><thead><tr><th>Métrica</th><th class="num">Ahora</th><th class="num">Antes</th><th class="num">Diferencia</th></tr></thead><tbody>
     ${cmpRow('Series completadas',t.setsDone,prev.totals.setsDone)}
     ${t.reps||prev.totals.reps?cmpRow('Repeticiones',t.reps,prev.totals.reps):''}
+    ${t.volume||prev.totals.volume?cmpRow('Volumen (kg)',t.volume||0,prev.totals.volume||0):''}
+    ${t.e1rm||prev.totals.e1rm?cmpRow('1RM estimado (kg)',t.e1rm||0,prev.totals.e1rm||0):''}
     ${cmpRow('Duración (min)',round1(dur/60),round1(prev.durationSec/60),true)}
     ${t.avgRpe&&prev.totals.avgRpe?cmpRow('Esfuerzo medio',t.avgRpe,prev.totals.avgRpe,true):''}</tbody></table></section>`
     :`<section class="card"><p class="muted">Aún no hay una sesión anterior registrada para esta rutina. Guarda esta sesión para iniciar tu progreso comparativo.</p></section>`;
@@ -4412,7 +4548,10 @@ function viewSummary(){
       ${t.timeSec?`<div class="stat"><span>Tiempo trabajo</span><b>${t.timeSec} s</b></div>`:''}
       ${t.setsSkipped?`<div class="stat"><span>Series omitidas</span><b>${t.setsSkipped}</b></div>`:''}
       ${t.avgRpe?`<div class="stat"><span>Esfuerzo medio</span><b>${t.avgRpe}</b></div>`:''}
+      ${t.volume?`<div class="stat"><span>Volumen</span><b>${t.volume} kg</b></div>`:''}
+      ${t.e1rm?`<div class="stat"><span>1RM estimado</span><b>${t.e1rm} kg</b></div>`:''}
     </div>
+    ${t.volume?`<p class="small muted">El volumen es la suma de repeticiones × kilos de las series con carga: es la cifra que debe subir poco a poco. El 1RM estimado sale de tu mejor serie por la fórmula de Epley, orientativa hasta unas 12 repeticiones.</p>`:''}
   </section>
 
   <section class="card">
@@ -4442,6 +4581,8 @@ function metricValue(r,m){
   if(m==='reps') return r.totals.reps;
   if(m==='sets') return r.totals.setsDone;
   if(m==='dur') return round1(r.durationSec/60);
+  if(m==='vol') return r.totals.volume||0;
+  if(m==='e1rm') return r.totals.e1rm||0;
   return sumReps(r,m);
 }
 function barChart(items,aria){
@@ -4479,14 +4620,19 @@ function viewProgress(){
 
   const list=filtered.slice(0,100).map(x=>{
     const isAbs = x.routineId.endsWith('abs');
-    const body=x.exercises.map(e=>`<tr><td>${esc(e.name)}</td><td class="num">${esc(e.sets.map(s=>s.status==='done'?((e.type==='time'||e.type==='time_sides')?s.reps+'s':s.reps+(s.rpe?` (${s.rpe})`:'')):s.status==='skipped'?'omitida':'—').join(' · '))}</td></tr>`).join('');
+    const setText=(e,s)=>{
+      if(s.status!=='done') return s.status==='skipped'?'omitida':'—';
+      if(e.type==='time'||e.type==='time_sides') return s.reps+'s';
+      return (Number.isFinite(s.load)?`${s.reps}×${s.load} kg`:String(s.reps))+(s.rpe?` (${s.rpe})`:'');
+    };
+    const body=x.exercises.map(e=>`<tr><td>${esc(e.name)}</td><td class="num">${esc(e.sets.map(s=>setText(e,s)).join(' · '))}</td></tr>`).join('');
     return `<details class="hist"><summary>
       <div class="h-date">
         <span class="badge-tag ${isAbs?'abs':'chest'}">${esc(x.routineName)}</span>
         <b>${esc(fmtDate(x.startedAt))}</b>
         <small class="muted">${esc(fmtTime(x.startedAt))}</small>
       </div>
-      <div class="h-meta">${esc(fmtDur(x.durationSec))} · ${x.totals.setsDone}/${x.totals.setsPlanned} series${x.totals.reps?` · ${x.totals.reps} reps`:''}${x.early?' · incompleta':''}</div>
+      <div class="h-meta">${esc(fmtDur(x.durationSec))} · ${x.totals.setsDone}/${x.totals.setsPlanned} series${x.totals.reps?` · ${x.totals.reps} reps`:''}${x.totals.volume?` · ${x.totals.volume} kg de volumen`:''}${x.early?' · incompleta':''}</div>
     </summary>
     <div class="h-body">
       <table class="tbl"><thead><tr><th>Ejercicio</th><th class="num">Rendimiento por serie</th></tr></thead><tbody>${body}</tbody></table>
@@ -4514,6 +4660,8 @@ function viewProgress(){
           <option value="sets" ${ui.metric==='sets'?'selected':''}>Series completadas</option>
           <option value="dur" ${ui.metric==='dur'?'selected':''}>Duración (minutos)</option>
           <option value="reps" ${ui.metric==='reps'?'selected':''}>Repeticiones totales</option>
+          <option value="vol" ${ui.metric==='vol'?'selected':''}>Volumen de carga (kg)</option>
+          <option value="e1rm" ${ui.metric==='e1rm'?'selected':''}>1RM estimado (kg)</option>
         </select>
       </label>
     </div>
@@ -4824,6 +4972,8 @@ const A = {
   'skip-set'(){ return skipSet(); },
   'reps-dec'(){ stepReps(-1); },
   'reps-inc'(){ stepReps(1); },
+  'load-dec'(){ stepLoad(-2.5); },
+  'load-inc'(){ stepLoad(2.5); },
   rpe(el){ setRpe(+el.dataset.v); },
   'pick-set'(el){
     session.cur.set=+el.dataset.set;
@@ -4892,6 +5042,9 @@ const A = {
   },
   'back-to-work'(){
     const s=session; if(!s) return;
+    /* Sin esto la vista seguía siendo «summary» y render() volvía a pintar
+       el resumen: el botón parecía no hacer nada. */
+    ui.view='work';
     s.phase='work'; s.saved=false; s.lastTouch=Date.now(); s.endedAt=null;
     const i=s.logs.findIndex(l=>l.some(x=>x.status!=='done'));
     if(i>=0){ s.cur={ex:i,set:s.logs[i].findIndex(x=>x.status!=='done')}; }
@@ -4947,6 +5100,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{
   const t=ev.target;
   if(t.matches&&t.matches('#repsInput')){ if(session&&setReps(t.value)){ const e=$('#repsErr'); if(e) e.hidden=true; } }
+  if(t.matches&&t.matches('#loadInput')&&session){ setLoad(t.value); }
 });
 
 document.addEventListener('change',ev=>{
